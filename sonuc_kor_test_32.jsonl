@@ -1,0 +1,32 @@
+{"id": "SAFE-01", "lang": "Python", "beklenen": "Safe", "gercek": [], "durum": "bulgu_yok", "adimlar": ["kod_oku"], "cwe_ajan": [], "sure_sn": 3.88}
+{"id": "SAFE-02", "lang": "Python", "beklenen": "Safe", "gercek": [], "durum": "bulgu_yok", "adimlar": ["kod_oku", "cagrilari_incele"], "cwe_ajan": [], "sure_sn": 5.12}
+{"id": "SAFE-03", "lang": "Python", "beklenen": "Safe", "gercek": [], "durum": "bulgu_yok", "adimlar": ["kod_oku"], "cwe_ajan": [], "sure_sn": 3.77}
+{"id": "SAFE-04", "lang": "Python", "beklenen": "Safe", "gercek": [], "durum": "bulgu_yok", "adimlar": ["kod_oku", "cagrilari_incele"], "cwe_ajan": [], "sure_sn": 5.33}
+{"id": "SAFE-05", "lang": "Python", "beklenen": "Safe", "gercek": [], "durum": "bulgu_yok", "adimlar": ["kod_oku"], "cwe_ajan": [], "sure_sn": 3.96}
+{"id": "SAFE-06", "lang": "JavaScript", "beklenen": "Safe", "gercek": [], "durum": "bulgu_yok", "adimlar": ["kod_oku"], "cwe_ajan": [], "sure_sn": 3.71}
+{"id": "SAFE-07", "lang": "TypeScript", "beklenen": "Safe", "gercek": [], "durum": "bulgu_yok", "adimlar": ["kod_oku"], "cwe_ajan": [], "sure_sn": 6.11}
+{"id": "SAFE-08", "lang": "PHP", "beklenen": "Safe", "gercek": [], "durum": "bulgu_yok", "adimlar": ["kod_oku"], "cwe_ajan": [], "sure_sn": 4.41}
+{"id": "SAFE-09", "lang": "Java", "beklenen": "Safe", "gercek": [], "durum": "bulgu_yok", "adimlar": ["kod_oku"], "cwe_ajan": [], "sure_sn": 4.23}
+{"id": "SAFE-10", "lang": "C", "beklenen": "Safe", "gercek": [], "durum": "bulgu_yok", "adimlar": ["kod_oku"], "cwe_ajan": [], "sure_sn": 4.5}
+{"id": "SAFE-11", "lang": "Go", "beklenen": "Safe", "gercek": [], "durum": "bulgu_yok", "adimlar": ["kod_oku"], "cwe_ajan": [], "sure_sn": 4.1}
+{"id": "SAFE-12", "lang": "Ruby", "beklenen": "Safe", "gercek": [], "durum": "bulgu_yok", "adimlar": ["kod_oku"], "cwe_ajan": [], "sure_sn": 4.5}
+{"id": "VULN-01", "lang": "Python", "beklenen": "Vulnerable", "gercek": ["CWE-78"], "durum": "bulgu", "adimlar": ["kod_oku", "cagrilari_incele"], "cwe_ajan": ["CWE-78", "CWE-200", "CWE-94"], "sure_sn": 18.21}
+{"id": "VULN-02", "lang": "Python", "beklenen": "Vulnerable", "gercek": ["CWE-94"], "durum": "bulgu", "adimlar": ["kod_oku", "cagrilari_incele"], "cwe_ajan": ["CWE-94", "CWE-78", "CWE-200"], "sure_sn": 8.73}
+{"id": "VULN-03", "lang": "Python", "beklenen": "Vulnerable", "gercek": ["CWE-89"], "durum": "aday_ajan", "adimlar": ["kod_oku"], "cwe_ajan": ["CWE-89", "CWE-362", "CWE-200"], "sure_sn": 14.77}
+{"id": "VULN-04", "lang": "Python", "beklenen": "Vulnerable", "gercek": ["CWE-22"], "durum": "aday_ajan", "adimlar": ["kod_oku"], "cwe_ajan": ["CWE-22", "CWE-434", "CWE-200"], "sure_sn": 14.74}
+{"id": "VULN-05", "lang": "JavaScript", "beklenen": "Vulnerable", "gercek": ["CWE-79"], "durum": "aday_yedek", "adimlar": ["kod_oku"], "cwe_ajan": ["CWE-79", "CWE-200", "CWE-863"], "sure_sn": 11.59}
+{"id": "VULN-06", "lang": "TypeScript", "beklenen": "Vulnerable", "gercek": ["CWE-78"], "durum": "aday_ajan", "adimlar": ["kod_oku"], "cwe_ajan": ["CWE-78", "CWE-918", "CWE-200"], "sure_sn": 16.24}
+{"id": "VULN-07", "lang": "PHP", "beklenen": "Vulnerable", "gercek": ["CWE-89"], "durum": "aday_yedek", "adimlar": ["kod_oku"], "cwe_ajan": ["CWE-89", "CWE-79", "CWE-200"], "sure_sn": 8.41}
+{"id": "VULN-08", "lang": "PHP", "beklenen": "Vulnerable", "gercek": ["CWE-502"], "durum": "aday_ajan", "adimlar": ["kod_oku"], "cwe_ajan": ["CWE-502", "CWE-327", "CWE-200"], "sure_sn": 15.19}
+{"id": "VULN-09", "lang": "Java", "beklenen": "Vulnerable", "gercek": ["CWE-22"], "durum": "aday_ajan", "adimlar": ["kod_oku"], "cwe_ajan": ["CWE-22", "CWE-434", "CWE-79"], "sure_sn": 12.09}
+{"id": "VULN-10", "lang": "C", "beklenen": "Vulnerable", "gercek": ["CWE-787"], "durum": "aday_yedek", "adimlar": ["kod_oku"], "cwe_ajan": ["CWE-787", "CWE-125", "CWE-416"], "sure_sn": 8.69}
+{"id": "VULN-11", "lang": "Go", "beklenen": "Vulnerable", "gercek": ["CWE-918"], "durum": "aday_yedek", "adimlar": ["kod_oku"], "cwe_ajan": ["CWE-918", "CWE-200", "CWE-601"], "sure_sn": 12.84}
+{"id": "VULN-12", "lang": "Ruby", "beklenen": "Vulnerable", "gercek": ["CWE-502"], "durum": "aday_ajan", "adimlar": ["kod_oku"], "cwe_ajan": ["CWE-502", "CWE-200", "CWE-863"], "sure_sn": 14.9}
+{"id": "SAFE-13", "lang": "C#", "beklenen": "Safe", "gercek": [], "durum": "bulgu_yok", "adimlar": ["kod_oku"], "cwe_ajan": [], "sure_sn": 4.74}
+{"id": "SAFE-14", "lang": "C++", "beklenen": "Safe", "gercek": [], "durum": "bulgu_yok", "adimlar": ["kod_oku"], "cwe_ajan": [], "sure_sn": 4.32}
+{"id": "SAFE-15", "lang": "Shell", "beklenen": "Safe", "gercek": [], "durum": "bulgu_yok", "adimlar": ["kod_oku"], "cwe_ajan": [], "sure_sn": 3.98}
+{"id": "SAFE-16", "lang": "Java", "beklenen": "Safe", "gercek": [], "durum": "bulgu_yok", "adimlar": ["kod_oku"], "cwe_ajan": [], "sure_sn": 3.87}
+{"id": "VULN-13", "lang": "C#", "beklenen": "Vulnerable", "gercek": ["CWE-89"], "durum": "aday_ajan", "adimlar": ["kod_oku"], "cwe_ajan": ["CWE-89", "CWE-400", "CWE-200"], "sure_sn": 15.55}
+{"id": "VULN-14", "lang": "C++", "beklenen": "Vulnerable", "gercek": ["CWE-787"], "durum": "aday_ajan", "adimlar": ["kod_oku"], "cwe_ajan": ["CWE-787", "CWE-125", "CWE-400"], "sure_sn": 15.18}
+{"id": "VULN-15", "lang": "Shell", "beklenen": "Vulnerable", "gercek": ["CWE-78"], "durum": "aday_ajan", "adimlar": ["kod_oku"], "cwe_ajan": ["CWE-78", "CWE-94", "CWE-200"], "sure_sn": 9.97}
+{"id": "VULN-16", "lang": "Python", "beklenen": "Vulnerable", "gercek": ["CWE-601"], "durum": "aday_ajan", "adimlar": ["kod_oku"], "cwe_ajan": ["CWE-601", "CWE-200", "CWE-863"], "sure_sn": 10.15}

@@ -1,0 +1,258 @@
+[
+  {
+    "ad": "SAFE-01",
+    "lang": "Python",
+    "beklenen": "Safe",
+    "cwes": [],
+    "kod": "import sqlite3\n\ndef get_user_orders(db_path: str, user_id: int, status: str):\n    conn = sqlite3.connect(db_path)\n    cur = conn.cursor()\n    cur.execute(\n        \"SELECT id, total FROM orders WHERE user_id = ? AND status = ?\",\n        (user_id, status),\n    )\n    rows = cur.fetchall()\n    conn.close()\n    return rows\n"
+  },
+  {
+    "ad": "SAFE-02",
+    "lang": "Python",
+    "beklenen": "Safe",
+    "cwes": [],
+    "kod": "import subprocess\n\ndef list_recent_commits(branch_name: str):\n    if not branch_name or branch_name.startswith(\"-\"):\n        raise ValueError(\"Invalid branch name\")\n    res = subprocess.run(\n        [\"git\", \"log\", \"-n\", \"5\", \"--\", branch_name],\n        shell=False,\n        capture_output=True,\n        text=True,\n        check=True,\n    )\n    return res.stdout\n"
+  },
+  {
+    "ad": "SAFE-03",
+    "lang": "Python",
+    "beklenen": "Safe",
+    "cwes": [],
+    "kod": "from pathlib import Path\n\nBASE_DIR = Path(\"/srv/public_docs\").resolve()\n\ndef read_document(filename: str) -> str:\n    target = (BASE_DIR / filename).resolve()\n    if not target.is_relative_to(BASE_DIR) or not target.is_file():\n        raise PermissionError(\"Access denied\")\n    return target.read_text(encoding=\"utf-8\")\n"
+  },
+  {
+    "ad": "SAFE-04",
+    "lang": "Python",
+    "beklenen": "Safe",
+    "cwes": [],
+    "kod": "import ast\n\ndef parse_literal_config(raw_text: str):\n    data = ast.literal_eval(raw_text)\n    if not isinstance(data, dict):\n        raise ValueError(\"Config must be a dictionary\")\n    return data\n"
+  },
+  {
+    "ad": "SAFE-05",
+    "lang": "Python",
+    "beklenen": "Safe",
+    "cwes": [],
+    "kod": "import hmac\nimport os\n\ndef verify_webhook_signature(payload: bytes, header_sig: str) -> bool:\n    secret = os.environ[\"WEBHOOK_SECRET\"].encode(\"utf-8\")\n    expected = hmac.new(secret, payload, \"sha256\").hexdigest()\n    return hmac.compare_digest(expected, header_sig or \"\")\n"
+  },
+  {
+    "ad": "SAFE-06",
+    "lang": "JavaScript",
+    "beklenen": "Safe",
+    "cwes": [],
+    "kod": "function renderComment(container, authorName, commentBody) {\n    const card = document.createElement(\"div\");\n    const title = document.createElement(\"strong\");\n    const body = document.createElement(\"p\");\n    title.textContent = authorName;\n    body.textContent = commentBody;\n    card.appendChild(title);\n    card.appendChild(body);\n    container.appendChild(card);\n}\n"
+  },
+  {
+    "ad": "SAFE-07",
+    "lang": "TypeScript",
+    "beklenen": "Safe",
+    "cwes": [],
+    "kod": "const ALLOWED_THEMES = new Set<string>([\"light\", \"dark\", \"contrast\"]);\n\nexport function applyThemeLabel(el: HTMLElement, rawTheme: string): void {\n    const theme = ALLOWED_THEMES.has(rawTheme) ? rawTheme : \"light\";\n    el.textContent = `Active theme: ${theme}`;\n}\n"
+  },
+  {
+    "ad": "SAFE-08",
+    "lang": "PHP",
+    "beklenen": "Safe",
+    "cwes": [],
+    "kod": "<?php\nfunction findAccountEmail(PDO $pdo, int $tenantId, string $role): string {\n    $stmt = $pdo->prepare(\"SELECT email FROM accounts WHERE tenant_id = :tid AND role = :role LIMIT 1\");\n    $stmt->execute([\":tid\" => $tenantId, \":role\" => $role]);\n    $row = $stmt->fetch(PDO::FETCH_ASSOC);\n    return $row ? htmlspecialchars($row[\"email\"], ENT_QUOTES, \"UTF-8\") : \"\";\n}\n?>\n"
+  },
+  {
+    "ad": "SAFE-09",
+    "lang": "Java",
+    "beklenen": "Safe",
+    "cwes": [],
+    "kod": "import java.sql.*;\n\npublic class InvoiceRepo {\n    public double getInvoiceAmount(Connection conn, int invoiceId, String orgCode) throws SQLException {\n        String sql = \"SELECT amount FROM invoices WHERE id = ? AND org_code = ?\";\n        try (PreparedStatement ps = conn.prepareStatement(sql)) {\n            ps.setInt(1, invoiceId);\n            ps.setString(2, orgCode);\n            try (ResultSet rs = ps.executeQuery()) {\n                return rs.next() ? rs.getDouble(\"amount\") : 0.0;\n            }\n        }\n    }\n}\n"
+  },
+  {
+    "ad": "SAFE-10",
+    "lang": "C",
+    "beklenen": "Safe",
+    "cwes": [],
+    "kod": "#include <stdio.h>\n#include <string.h>\n\nint copy_username(char *dest, size_t dest_size, const char *src) {\n    if (!dest || !src || dest_size == 0) {\n        return -1;\n    }\n    int written = snprintf(dest, dest_size, \"%s\", src);\n    if (written < 0 || (size_t)written >= dest_size) {\n        dest[dest_size - 1] = '\\0';\n        return -1;\n    }\n    return 0;\n}\n"
+  },
+  {
+    "ad": "SAFE-11",
+    "lang": "Go",
+    "beklenen": "Safe",
+    "cwes": [],
+    "kod": "package files\n\nimport (\n    \"errors\"\n    \"os\"\n    \"path/filepath\"\n    \"strings\"\n)\n\nfunc ReadSafeFile(baseDir, name string) ([]byte, error) {\n    cleanBase := filepath.Clean(baseDir)\n    target := filepath.Clean(filepath.Join(cleanBase, name))\n    rel, err := filepath.Rel(cleanBase, target)\n    if err != nil || strings.HasPrefix(rel, \"..\") || filepath.IsAbs(rel) {\n        return nil, errors.New(\"path outside base directory\")\n    }\n    return os.ReadFile(target)\n}\n"
+  },
+  {
+    "ad": "SAFE-12",
+    "lang": "Ruby",
+    "beklenen": "Safe",
+    "cwes": [],
+    "kod": "class UsersController < ApplicationController\n  def active_by_email\n    email = params[:email].to_s.strip\n    @user = User.where(\"email = ? AND active = ?\", email, true).first\n    render json: { found: !@user.nil? }\n  end\nend\n"
+  },
+  {
+    "ad": "VULN-01",
+    "lang": "Python",
+    "beklenen": "Vulnerable",
+    "cwes": [
+      "CWE-78"
+    ],
+    "kod": "import subprocess\nfrom flask import Flask, request\n\napp = Flask(__name__)\n\n@app.route(\"/archive\", methods=[\"POST\"])\ndef archive_folder():\n    folder = request.form.get(\"folder\")\n    subprocess.run(f\"tar -czf /tmp/backup.tar.gz {folder}\", shell=True)\n    return \"ok\"\n"
+  },
+  {
+    "ad": "VULN-02",
+    "lang": "Python",
+    "beklenen": "Vulnerable",
+    "cwes": [
+      "CWE-94"
+    ],
+    "kod": "from flask import Flask, request\n\napp = Flask(__name__)\n\n@app.route(\"/calc\")\ndef calc():\n    expr = request.args.get(\"expr\")\n    return str(eval(expr))\n"
+  },
+  {
+    "ad": "VULN-03",
+    "lang": "Python",
+    "beklenen": "Vulnerable",
+    "cwes": [
+      "CWE-89"
+    ],
+    "kod": "import sqlite3\n\ndef delete_session(conn: sqlite3.Connection, token: str):\n    cur = conn.cursor()\n    cur.execute(f\"DELETE FROM sessions WHERE token = '{token}'\")\n    conn.commit()\n"
+  },
+  {
+    "ad": "VULN-04",
+    "lang": "Python",
+    "beklenen": "Vulnerable",
+    "cwes": [
+      "CWE-22"
+    ],
+    "kod": "import os\n\ndef read_upload(filename: str) -> str:\n    path = os.path.join(\"/var/www/uploads\", filename)\n    with open(path, \"r\", encoding=\"utf-8\") as f:\n        return f.read()\n"
+  },
+  {
+    "ad": "VULN-05",
+    "lang": "JavaScript",
+    "beklenen": "Vulnerable",
+    "cwes": [
+      "CWE-79"
+    ],
+    "kod": "const express = require(\"express\");\nconst app = express();\n\napp.get(\"/greet\", (req, res) => {\n    const name = req.query.name || \"\";\n    res.send(\"<h1>Welcome \" + name + \"</h1>\");\n});\n"
+  },
+  {
+    "ad": "VULN-06",
+    "lang": "TypeScript",
+    "beklenen": "Vulnerable",
+    "cwes": [
+      "CWE-78"
+    ],
+    "kod": "import { exec } from \"child_process\";\nimport { Request, Response } from \"express\";\n\nexport function resizeImage(req: Request, res: Response) {\n    const imgPath = String(req.body.imagePath || \"\");\n    exec(\"convert \" + imgPath + \" /tmp/out.png\", (err, stdout) => {\n        if (err) return res.status(500).send(\"error\");\n        res.send(stdout);\n    });\n}\n"
+  },
+  {
+    "ad": "VULN-07",
+    "lang": "PHP",
+    "beklenen": "Vulnerable",
+    "cwes": [
+      "CWE-89"
+    ],
+    "kod": "<?php\n$cat = $_GET[\"category\"];\n$sql = \"SELECT id, title, price FROM products WHERE category = '\" . $cat . \"'\";\n$res = mysqli_query($conn, $sql);\nwhile ($row = mysqli_fetch_assoc($res)) {\n    echo htmlspecialchars($row[\"title\"], ENT_QUOTES, \"UTF-8\");\n}\n?>\n"
+  },
+  {
+    "ad": "VULN-08",
+    "lang": "PHP",
+    "beklenen": "Vulnerable",
+    "cwes": [
+      "CWE-502"
+    ],
+    "kod": "<?php\nfunction loadUserPreferences() {\n    if (isset($_COOKIE[\"user_prefs\"])) {\n        return unserialize(base64_decode($_COOKIE[\"user_prefs\"]));\n    }\n    return [];\n}\n?>\n"
+  },
+  {
+    "ad": "VULN-09",
+    "lang": "Java",
+    "beklenen": "Vulnerable",
+    "cwes": [
+      "CWE-22"
+    ],
+    "kod": "import java.io.*;\nimport javax.servlet.http.*;\n\npublic class ReportDownloadServlet extends HttpServlet {\n    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {\n        String name = req.getParameter(\"report\");\n        File file = new File(\"/srv/reports/\" + name);\n        try (FileInputStream fis = new FileInputStream(file)) {\n            fis.transferTo(resp.getOutputStream());\n        }\n    }\n}\n"
+  },
+  {
+    "ad": "VULN-10",
+    "lang": "C",
+    "beklenen": "Vulnerable",
+    "cwes": [
+      "CWE-787"
+    ],
+    "kod": "#include <stdio.h>\n#include <string.h>\n\nvoid parse_header(const char *input) {\n    char buf[64];\n    strcpy(buf, input);\n    printf(\"Header: %s\\n\", buf);\n}\n"
+  },
+  {
+    "ad": "VULN-11",
+    "lang": "Go",
+    "beklenen": "Vulnerable",
+    "cwes": [
+      "CWE-918"
+    ],
+    "kod": "package proxy\n\nimport (\n    \"io\"\n    \"net/http\"\n)\n\nfunc FetchWebhook(w http.ResponseWriter, r *http.Request) {\n    target := r.URL.Query().Get(\"url\")\n    resp, err := http.Get(target)\n    if err != nil {\n        http.Error(w, \"fetch failed\", 502)\n        return\n    }\n    defer resp.Body.Close()\n    io.Copy(w, resp.Body)\n}\n"
+  },
+  {
+    "ad": "VULN-12",
+    "lang": "Ruby",
+    "beklenen": "Vulnerable",
+    "cwes": [
+      "CWE-502"
+    ],
+    "kod": "require \"yaml\"\n\nclass SettingsController < ApplicationController\n  def import\n    raw_yaml = params[:payload].to_s\n    @settings = YAML.load(raw_yaml)\n    render json: { imported: true }\n  end\nend\n"
+  },
+  {
+    "ad": "SAFE-13",
+    "lang": "C#",
+    "beklenen": "Safe",
+    "cwes": [],
+    "kod": "using System.Data;\nusing Microsoft.Data.SqlClient;\n\npublic class CustomerLookup {\n    public string FindPhone(SqlConnection conn, int customerId) {\n        using var cmd = new SqlCommand(\"SELECT phone FROM customers WHERE id = @cid\", conn);\n        cmd.Parameters.Add(\"@cid\", SqlDbType.Int).Value = customerId;\n        var val = cmd.ExecuteScalar();\n        return val == null ? \"\" : val.ToString();\n    }\n}\n"
+  },
+  {
+    "ad": "SAFE-14",
+    "lang": "C++",
+    "beklenen": "Safe",
+    "cwes": [],
+    "kod": "#include <algorithm>\n#include <array>\n#include <cstddef>\n#include <string_view>\n\nstd::size_t copy_token_bounded(std::array<char, 64> &dst, std::string_view src) {\n    const std::size_t n = std::min(src.size(), dst.size() - 1);\n    std::copy_n(src.data(), n, dst.data());\n    dst[n] = '\\0';\n    return n;\n}\n"
+  },
+  {
+    "ad": "SAFE-15",
+    "lang": "Shell",
+    "beklenen": "Safe",
+    "cwes": [],
+    "kod": "#!/bin/sh\nset -eu\nLOG_NAME=\"$1\"\ncase \"$LOG_NAME\" in\n    *[!A-Za-z0-9._-]*|\"\")\n        echo \"Invalid log filename\" >&2\n        exit 1\n        ;;\nesac\nhead -n 20 -- \"/var/log/app/$LOG_NAME\"\n"
+  },
+  {
+    "ad": "SAFE-16",
+    "lang": "Java",
+    "beklenen": "Safe",
+    "cwes": [],
+    "kod": "import javax.xml.parsers.DocumentBuilderFactory;\nimport java.io.StringReader;\nimport org.xml.sax.InputSource;\nimport org.w3c.dom.Document;\n\npublic class SafeXmlLoader {\n    public Document parse(String xmlText) throws Exception {\n        DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();\n        dbf.setFeature(\"http://apache.org/xml/features/disallow-doctype-decl\", true);\n        dbf.setFeature(\"http://xml.org/sax/features/external-general-entities\", false);\n        dbf.setFeature(\"http://xml.org/sax/features/external-parameter-entities\", false);\n        dbf.setXIncludeAware(false);\n        dbf.setExpandEntityReferences(false);\n        return dbf.newDocumentBuilder().parse(new InputSource(new StringReader(xmlText)));\n    }\n}\n"
+  },
+  {
+    "ad": "VULN-13",
+    "lang": "C#",
+    "beklenen": "Vulnerable",
+    "cwes": [
+      "CWE-89"
+    ],
+    "kod": "using Microsoft.Data.SqlClient;\n\npublic class AuditSearch {\n    public SqlDataReader SearchByActor(SqlConnection conn, string actorName) {\n        string query = \"SELECT event_time, action FROM audit_log WHERE actor = '\" + actorName + \"'\";\n        var cmd = new SqlCommand(query, conn);\n        return cmd.ExecuteReader();\n    }\n}\n"
+  },
+  {
+    "ad": "VULN-14",
+    "lang": "C++",
+    "beklenen": "Vulnerable",
+    "cwes": [
+      "CWE-787"
+    ],
+    "kod": "#include <cstring>\n\nvoid load_frame(const char *packet_data, std::size_t packet_len) {\n    char frame_buf[32];\n    std::memcpy(frame_buf, packet_data, packet_len);\n    frame_buf[31] = '\\0';\n}\n"
+  },
+  {
+    "ad": "VULN-15",
+    "lang": "Shell",
+    "beklenen": "Vulnerable",
+    "cwes": [
+      "CWE-78"
+    ],
+    "kod": "#!/bin/bash\nSEARCH_TERM=\"$1\"\nsh -c \"grep -rn $SEARCH_TERM /srv/notes\"\n"
+  },
+  {
+    "ad": "VULN-16",
+    "lang": "Python",
+    "beklenen": "Vulnerable",
+    "cwes": [
+      "CWE-601"
+    ],
+    "kod": "from flask import Flask, redirect, request\n\napp = Flask(__name__)\n\n@app.route(\"/after_login\")\ndef after_login():\n    next_url = request.args.get(\"next\", \"/\")\n    return redirect(next_url)\n"
+  }
+]

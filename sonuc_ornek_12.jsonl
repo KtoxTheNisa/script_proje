@@ -1,0 +1,12 @@
+{"id": "guvenli_sorgu.py", "lang": "Python", "beklenen": "Safe", "gercek": [], "durum": "bulgu_yok", "adimlar": ["kod_oku"], "cwe_ajan": [], "sure_sn": 16.27}
+{"id": "guvenli_kopya.cpp", "lang": "C++", "beklenen": "Safe", "gercek": [], "durum": "bulgu_yok", "adimlar": ["kod_oku"], "cwe_ajan": [], "sure_sn": 5.82}
+{"id": "komut_calistirma.py", "lang": "Python", "beklenen": "Vulnerable", "gercek": ["CWE-78"], "durum": "bulgu", "adimlar": ["kod_oku", "cagrilari_incele", "kod_oku"], "cwe_ajan": ["CWE-78", "CWE-94", "CWE-200"], "sure_sn": 20.06}
+{"id": "sql_injection.php", "lang": "PHP", "beklenen": "Vulnerable", "gercek": ["CWE-89"], "durum": "aday_ajan", "adimlar": ["kod_oku"], "cwe_ajan": ["CWE-89", "CWE-200", "CWE-863"], "sure_sn": 20.29}
+{"id": "xss_dom.js", "lang": "JavaScript", "beklenen": "Vulnerable", "gercek": ["CWE-79"], "durum": "aday_yedek", "adimlar": ["kod_oku"], "cwe_ajan": ["CWE-79", "CWE-200", "CWE-863"], "sure_sn": 9.76}
+{"id": "buffer_overflow.c", "lang": "C", "beklenen": "Vulnerable", "gercek": ["CWE-787"], "durum": "aday_yedek", "adimlar": ["kod_oku"], "cwe_ajan": ["CWE-787", "CWE-125", "CWE-416"], "sure_sn": 10.16}
+{"id": "path_traversal.java", "lang": "Java", "beklenen": "Vulnerable", "gercek": ["CWE-22"], "durum": "aday_ajan", "adimlar": ["kod_oku"], "cwe_ajan": ["CWE-22", "CWE-434", "CWE-502"], "sure_sn": 17.62}
+{"id": "komut_enjekte.ts", "lang": "TypeScript", "beklenen": "Vulnerable", "gercek": ["CWE-78"], "durum": "aday_ajan", "adimlar": ["kod_oku"], "cwe_ajan": ["CWE-78", "CWE-94", "CWE-200"], "sure_sn": 11.46}
+{"id": "sql_enjekte.go", "lang": "Go", "beklenen": "Vulnerable", "gercek": ["CWE-89"], "durum": "aday_yedek", "adimlar": ["kod_oku"], "cwe_ajan": ["CWE-89", "CWE-200", "CWE-863"], "sure_sn": 9.95}
+{"id": "marshal_yukle.rb", "lang": "Ruby", "beklenen": "Vulnerable", "gercek": ["CWE-502"], "durum": "aday_yedek", "adimlar": ["kod_oku"], "cwe_ajan": ["CWE-502", "CWE-200", "CWE-79"], "sure_sn": 9.03}
+{"id": "xxe_xml.cs", "lang": "C#", "beklenen": "Vulnerable", "gercek": ["CWE-611"], "durum": "aday_ajan", "adimlar": ["kod_oku"], "cwe_ajan": ["CWE-611", "CWE-502", "CWE-200"], "sure_sn": 17.49}
+{"id": "kabuk_enjekte.sh", "lang": "Shell", "beklenen": "Vulnerable", "gercek": ["CWE-78"], "durum": "aday_ajan", "adimlar": ["kod_oku"], "cwe_ajan": ["CWE-78", "CWE-94", "CWE-200"], "sure_sn": 10.07}
