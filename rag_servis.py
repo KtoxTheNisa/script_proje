@@ -14,7 +14,21 @@ from rag_motoru import VulnRAG
 MODEL_ADI = os.environ.get("RAG_MODEL_NAME", "kod-analiz-rag")
 LLM_MODEL = VARSAYILAN_LLM
 EMB_MODEL = VARSAYILAN_EMB
+HOST = os.environ.get("RAG_HOST", "127.0.0.1").strip() or "127.0.0.1"
 PORT = int(os.environ.get("PORT", "8000"))
+VARSAYILAN_ORIGINLER = (
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "http://localhost:8080",
+    "http://127.0.0.1:8080",
+)
+
+
+def izinli_originler():
+    ham = os.environ.get("RAG_ALLOWED_ORIGINS", "").strip()
+    kaynak = ham.split(",") if ham else VARSAYILAN_ORIGINLER
+    return {o.strip().rstrip("/") for o in kaynak if o.strip() and o.strip() != "*"}
+
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 512 * 1024
@@ -26,9 +40,12 @@ print(f"Hazır! Toplam RAG örneği: {len(rag.kod_docs)}")
 
 @app.after_request
 def cors_ekle(resp):
-    resp.headers["Access-Control-Allow-Origin"] = "*"
-    resp.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
-    resp.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+    origin = (request.headers.get("Origin") or "").strip().rstrip("/")
+    if origin and origin in izinli_originler():
+        resp.headers["Access-Control-Allow-Origin"] = origin
+        resp.headers["Vary"] = "Origin"
+        resp.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
+        resp.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
     return resp
 
 
@@ -228,8 +245,8 @@ def tek_parca_cevap(icerik, akis):
 
 
 if __name__ == "__main__":
-    print(f"\nOpen WebUI bağlantı adresi (Docker içinden): http://host.docker.internal:{PORT}/v1")
-    print(f"Yerel bağlantı adresi                      : http://localhost:{PORT}/v1")
+    print(f"\nYerel bağlantı adresi                      : http://127.0.0.1:{PORT}/v1 (aktif dinleme: {HOST}:{PORT})")
+    print(f"Docker Open WebUI için (RAG_HOST=0.0.0.0)  : http://host.docker.internal:{PORT}/v1")
     if not os.environ.get("RAG_API_KEY", "").strip():
         raise SystemExit("RAG_API_KEY ortam değişkeni ayarlanmalı.")
-    app.run(host="0.0.0.0", port=PORT, threaded=True)
+    app.run(host=HOST, port=PORT, threaded=True)

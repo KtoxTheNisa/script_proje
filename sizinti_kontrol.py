@@ -102,6 +102,22 @@ def ana():
             )
             assert ek_md5_h == 0 and ek_jac_h == 0
 
+        val_yol = os.path.join("dogrulama", "val_v3_clean.jsonl")
+        if os.path.exists(val_yol):
+            with open(val_yol, encoding="utf-8") as f:
+                val_satirlar = [json.loads(s) for s in f if s.strip()]
+            val_cves = {r["cve"].upper() for r in val_satirlar if r.get("cve") and str(r["cve"]).upper().startswith("CVE-")}
+            val_vuln_md5s = {md5_ozet(r["vuln"]) for r in val_satirlar if r.get("vuln")}
+            kb_val_cve = sum(1 for m in kb_meta if (m.get("cve") or "").upper() in val_cves)
+            kb_val_md5 = sum(1 for d in kb_docs if md5_ozet(d) in val_vuln_md5s)
+            test_val_cve = len(val_cves & test_cves)
+            test_val_md5 = len(val_vuln_md5s & test_md5s)
+            print(
+                f"[6] Doğrulama val_v3_clean ({len(val_satirlar)} örnek) <-> vulndb/ & test | "
+                f"vulndb CVE:{kb_val_cve} VulnMD5:{kb_val_md5} | test CVE:{test_val_cve} VulnMD5:{test_val_md5}"
+            )
+            assert kb_val_cve == 0 and kb_val_md5 == 0 and test_val_cve == 0 and test_val_md5 == 0
+
     print("\nSONUÇ: VERİ SIZINTISI %0.0")
 
 

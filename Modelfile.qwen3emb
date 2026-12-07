@@ -1,0 +1,3 @@
+# Çevrimdışı teslimde Qwen3-Embedding-0.6B-Q8_0.gguf dosyasını aynı klasöre koyun
+# veya aşağıdaki FROM satırını kendi yerel GGUF yolunuza göre güncelleyin.
+FROM ./Qwen3-Embedding-0.6B-Q8_0.gguf

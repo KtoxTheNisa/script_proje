@@ -139,6 +139,23 @@ class FlaskTesti(unittest.TestCase):
         self.assertFalse(webui_arka_plan_gorevi_mi("### Task: Generate a concise title\nx = 1"))
         self.assertFalse(webui_arka_plan_gorevi_mi("print(1)\n# ### Task: Generate a concise title"))
 
+    def test_cors_ve_varsayilan_loopback_host(self):
+        import rag_servis
+
+        self.assertEqual(rag_servis.HOST, "127.0.0.1")
+        with self.app.test_client() as istemci, patch.dict(os.environ, {"RAG_API_KEY": "test-key", "RAG_ALLOWED_ORIGINS": ""}):
+            ok_resp = istemci.get("/", headers={"Origin": "http://localhost:3000"})
+            self.assertEqual(ok_resp.headers.get("Access-Control-Allow-Origin"), "http://localhost:3000")
+            self.assertEqual(ok_resp.headers.get("Vary"), "Origin")
+
+            bad_resp = istemci.get("/", headers={"Origin": "https://evil.example"})
+            self.assertIsNone(bad_resp.headers.get("Access-Control-Allow-Origin"))
+
+        with patch.dict(os.environ, {"RAG_ALLOWED_ORIGINS": "*, https://app.local"}):
+            izinliler = rag_servis.izinli_originler()
+            self.assertNotIn("*", izinliler)
+            self.assertIn("https://app.local", izinliler)
+
 
 class AjanBaglamTesti(unittest.TestCase):
     def test_gecersiz_cwe_ajan_tarafindan_yetersiz_sayilir(self):
@@ -525,7 +542,9 @@ class YeniDuzeltmeTesti(unittest.TestCase):
             '    return open(p).read()\n'
         )
         self.assertTrue(guvenli_yapi_mi("CWE-22", "Python", yol_guvenli))
-        self.assertTrue(guvenli_yapi_mi("CWE-863", "Python", yol_guvenli))
+        # Yol kanoniklestirme yalnizca CWE-22'yi onler; kimlik dogrulama/yetkilendirme (CWE-287/863) kanitlamaz!
+        self.assertFalse(guvenli_yapi_mi("CWE-863", "Python", yol_guvenli))
+        self.assertFalse(guvenli_yapi_mi("CWE-287", "Python", yol_guvenli))
 
         # Zafiyetli yapilar -> False (asla guvenli sayilmamali)
         self.assertFalse(guvenli_yapi_mi("CWE-22", "Python", 'import os\ndef oku(ad): return open(os.path.join("/data", ad)).read()\n'))
@@ -945,6 +964,78 @@ class YeniDuzeltmeTesti(unittest.TestCase):
         self.assertTrue(akraba_mi("CWE-787", "CWE-125"))
         self.assertTrue(akraba_mi("CWE-78", "CWE-94"))
         self.assertFalse(akraba_mi("CWE-89", "CWE-787"))
+
+    def test_sonlandir_kanit_yetersiz_iken_guvenli_karara_donusmez(self):
+        # 1) Ajan hic kod okumadan gecersiz JSON donerse tek-turlu 'Safe' sonucu 'bulgu yok' yapamaz (fail-closed)
+        rag = _sahte_rag()
+        rag.analiz_et = Mock(return_value=("**Explanation**: Safe.\n**Status**: Safe\n**CWE**: None", {}))
+        istemci = SimpleNamespace(chat=lambda **_: {"message": {"content": "gecersiz-json"}})
+        with patch("agent.yerel_ollama", return_value=istemci), patch("agent_araclari.yerel_ollama"):
+            rapor, sonuc = analiz_et(rag, "print(1)", dil_ipucu="Python")
+        self.assertTrue(rapor.startswith("**Durum:** Kanıt yetersiz"))
+        self.assertNotIn("bulgu yok", rapor)
+        self.assertEqual(sonuc["adimlar"], [])
+        self.assertEqual(sonuc["durum"], "kanit_yetersiz")
+
+        # 2) on_siniflandir 'Safe' donse bile ajan kod okumadan kanit_yetersiz derse yine fail-closed kalir
+        rag2 = _sahte_rag()
+        rag2.analiz_promptu = Mock(return_value="p")
+        yanitlar = iter([
+            "**Explanation**: Safe.\n**Status**: Safe\n**CWE**: None",  # _on_siniflandir
+            json.dumps({"durum": "kanit_yetersiz", "bulgular": [], "adaylar": []}),  # adim 1 (kod_oku yok)
+            json.dumps({"durum": "kanit_yetersiz", "bulgular": [], "adaylar": []}),  # adim 2
+            json.dumps({"durum": "kanit_yetersiz", "bulgular": [], "adaylar": []}),  # adim 3
+            json.dumps({"durum": "kanit_yetersiz", "bulgular": [], "adaylar": []}),  # adim 4
+        ])
+        istemci2 = SimpleNamespace(chat=lambda **_: {"message": {"content": next(yanitlar)}})
+        with patch("agent.yerel_ollama", return_value=istemci2), patch("agent_araclari.yerel_ollama"):
+            rapor2, sonuc2 = analiz_et(rag2, "print(1)", dil_ipucu="Python")
+        self.assertTrue(rapor2.startswith("**Durum:** Kanıt yetersiz"))
+        self.assertEqual(sonuc2["durum"], "kanit_yetersiz")
+
+    def test_sonuc_yapilandirilmis_alanlari_ve_rapor_ozetle(self):
+        from degerlendir_ajan import rapor_ozetle
+
+        # Yapilandirilmis sonuc sozlugu metin degisse bile dogru durum ve CWE dondurur
+        durum, cweler = rapor_ozetle("degismis serbest metin", {"durum": "aday_yedek", "cweler": ["cwe-120", "CWE-125"]})
+        self.assertEqual(durum, "aday_yedek")
+        self.assertEqual(cweler, ["CWE-787", "CWE-125"])
+
+        # Gercek analiz_et donusu hakem_calisti, hakem_sure_sn, durum ve cweler alanlarini doldurur
+        rag = _sahte_rag()
+        yanitlar = iter([
+            {"arac": "kod_oku", "argumanlar": {}},
+            {"durum": "aday", "bulgular": [], "adaylar": [{
+                "cwe": "CWE-89", "gerekce": "Direct SQL.",
+                "kanit": [{"id": "K1", "satir": 1, "alinti": "<?php $q = 'x'; ?>"}],
+            }]},
+        ])
+        istemci = SimpleNamespace(chat=lambda **_: {"message": {"content": json.dumps(next(yanitlar))}})
+        with patch("agent.yerel_ollama", return_value=istemci), patch("agent_araclari.yerel_ollama"):
+            rapor, sonuc = analiz_et(rag, "<?php $q = 'x'; ?>", dil_ipucu="PHP")
+        self.assertEqual(sonuc["durum"], "aday_ajan")
+        self.assertEqual(sonuc["cweler"][0], "CWE-89")
+        self.assertIn("hakem_calisti", sonuc)
+        self.assertIn("hakem_sure_sn", sonuc)
+        self.assertEqual(rapor_ozetle(rapor, sonuc)[0], "aday_ajan")
+
+    def test_teslim_modelfile_ve_dogrulama_dosyalari_mevcut(self):
+        import os
+
+        for yol in (
+            "Modelfile",
+            "Modelfile.ft",
+            "Modelfile.qwen3emb",
+            os.path.join("dogrulama", "val_v3_clean.jsonl"),
+            os.path.join("dogrulama", "val_dogrula.py"),
+            os.path.join("dogrulama", "val80_arbiter_v1_results.json"),
+            os.path.join("dogrulama", "val80_kod-analiz-ft-v4_results.json"),
+            os.path.join("dogrulama", "val80_kod-analiz-ft-v5_results.json"),
+        ):
+            self.assertTrue(os.path.isfile(yol), f"Eksik teslim/doğrulama dosyası: {yol}")
+        with open(os.path.join("dogrulama", "val_v3_clean.jsonl"), encoding="utf-8") as f:
+            satirlar = [json.loads(s) for s in f if s.strip()]
+        self.assertEqual(len(satirlar), 220)
 
 
 if __name__ == "__main__":

@@ -32,8 +32,8 @@ Teslimde `ollama list` ile `kod-analiz-ft` ve `qwen3-emb-06b` modellerinin yerel
 
 Her kod analizinde `qwen3-emb-06b` + saf Python/NumPy **kod-farkındalıklı `Rich-BM25`** (camelCase/snake_case alt-belirteçleri + API çağrı bigramları) hibrit skorlaması (`0.70 × np.dot + 0.30 × Rich-BM25`, `knn_k=13`, `prior_pow=0.45`) kullanılarak **`vulndb/` içindeki 10.385 temiz kayıttan** en yakın örnekler ilk model turuna verilir. RAG+LLM, NoRAG ve hibrit RAG kNN sinyalleri ilk sırada çelişirse aynı `kod-analiz-ft` modeli resmi MITRE `1000.csv` tanımlarıyla **Karşılaştırmalı CWE Hakemi** olarak devreye girer ve 4 sinyal Condorcet ağırlıklı RRF (`2.2 / 0.9 / 1.7 / 1.2`) ile birleştirilir. Ajan; `kod_oku`, `sembol_ara`, Python AST `cagrilari_incele` ve `rag_ornek_ara` araçlarını seçerek satır kanıtlı rapor üretir.
 
-1. Oturumda `RAG_API_KEY` belirleyin (`$env:RAG_API_KEY = "<anahtarınız>"` / `export RAG_API_KEY='<anahtarınız>'`) ve `baslat.bat` / `bash baslat.sh` (veya `python rag_servis.py`) çalıştırın.
-2. **Open WebUI -> Admin Panel -> Settings -> Connections -> OpenAI API -> `+`** ekranına `http://host.docker.internal:8000/v1` (Linux Docker `http://172.17.0.1:8000/v1`, yerel host `http://localhost:8000/v1`) ve aynı `RAG_API_KEY` değerini girin.
+1. Oturumda `RAG_API_KEY` belirleyin (`$env:RAG_API_KEY = "<anahtarınız>"` / `export RAG_API_KEY='<anahtarınız>'`) ve `baslat.bat` / `bash baslat.sh` (veya `python rag_servis.py`) çalıştırın. Servis varsayılan olarak yalnızca yerel geri-döngü adresini (`RAG_HOST=127.0.0.1`) ve açık yerel CORS beyaz listesini (`RAG_ALLOWED_ORIGINS`) kabul eder; Docker içindeki Open WebUI bağlantısı için `RAG_HOST=0.0.0.0` açıkça ayarlanmalıdır.
+2. **Open WebUI -> Admin Panel -> Settings -> Connections -> OpenAI API -> `+`** ekranına yerel host için `http://127.0.0.1:8000/v1` (Docker için `RAG_HOST=0.0.0.0` ile `http://host.docker.internal:8000/v1` veya Linux'ta `http://172.17.0.1:8000/v1`) ve aynı `RAG_API_KEY` değerini girin.
 3. Sohbet ekranından **`kod-analiz-rag`** modelini seçin.
 
 ### Seçenek B: Doğrudan Open WebUI Knowledge ile tek çağrılı RAG karşılaştırması
@@ -60,9 +60,10 @@ python demo.py ornek_kodlar/marshal_yukle.rb
 python demo.py ornek_kodlar/xxe_xml.cs
 python demo.py ornek_kodlar/kabuk_enjekte.sh
 
-# Birim testleri (50/50), sıfır veri sızıntısı (%0.0) ve 120 örneklik birleşik ana rapor
+# Birim testleri (54/54), 6 adımlı sıfır veri sızıntısı (%0.0), val80 doğrulaması ve 120 örneklik ana rapor
 python -m unittest -v test_agent.py
 python sizinti_kontrol.py
+python dogrulama/val_dogrula.py
 python toplu_test.py rapor
 python rapor.py test
 python rapor.py test_base_qwen25
@@ -80,7 +81,8 @@ python rapor.py test_coder7b
 - **Sıfır Veri Sızıntısı (`python sizinti_kontrol.py`):**
   - `[1–3]` Çekirdek kümeler (`kb=1.062`, `train=287`, `test=76`): `0` kod/meta sızıntısı, `0` ortak CVE/MD5, `Maks Jaccard <= 0.545 < 0.55`.
   - `[4]` Aktif `vulndb/` (`10.385` vektör) `<->` `test` (`76`): Ortak CVE **`0`**, Ortak MD5 **`0`**, `Jaccard >= 0.55`: **`0`**.
-  - `[5]` Aktif `vulndb/` (`10.385` vektör) `<->` `kor_test_32` + `ornek_kodlar` (`44` örnek): Ortak MD5 **`0`**, `Jaccard >= 0.55`: **`0`** → **`SONUÇ: VERİ SIZINTISI %0.0`**.
+  - `[5]` Aktif `vulndb/` (`10.385` vektör) `<->` `kor_test_32` + `ornek_kodlar` (`44` örnek): Ortak MD5 **`0`**, `Jaccard >= 0.55`: **`0`**.
+  - `[6]` Ayrık doğrulama `dogrulama/val_v3_clean.jsonl` (`220` örnek) `<->` `vulndb/` & `test`: `vulndb` CVE **`0`**, VulnMD5 **`0`**; `test` CVE **`0`**, VulnMD5 **`0`** → **`SONUÇ: VERİ SIZINTISI %0.0`**.
 
 ---
 
@@ -97,8 +99,10 @@ Tüm test gruplarını tek tabloda birleştiren 120 sızıntısız örneklik ana
 | 3. 11-Dilli Demo Dosyaları (`ornek_kodlar/`, 12 dosya) | 12 | **%100.0** (`12/12`) | **%100.0** | **%100.0** | **%100.0** | **%100.0** |
 | **TOPLAM BİRLEŞİK MASTER TEST** | **120** | **%100.0 (`120/120`)** | **%84.2 (`101/120`)** | **%92.5 (`111/120`)** | **%86.7 (`104/120`)** | **%93.3 (`112/120`)** |
 
-- **Özet (`n=120`):** Güvenli/Zafiyet Ayrımı **`120 / 120 (%100.0)`**, Zafiyet Yakalama (Recall/TPR) **`102 / 102 (%100.0)`**, Yanlış Alarm Oranı (FPR) **`0 / 18 (%0.0)`**, Birleşik Top-3 **`111 / 120 (%92.5)`**, Birleşik Top-3 Aile **`112 / 120 (%93.3)`**.
-- **Otomatik Yazılım Birim Testleri (`test_agent.py`):** **`50 / 50` geçti (`0.45 sn`)**.
+- **Özet (`n=120`):** Güvenli/Zafiyet Ayrımı **`120 / 120 (%100.0)`**, Aday/Bulgu Recall **`102 / 102 (%100.0)`**, Yanlış Alarm Oranı (FPR) **`0 / 18 (%0.0; Wilson %95 GA: [%0.0, %17.6])`**, Birleşik Top-1 **`101 / 120 (%84.2)`**, Birleşik Top-3 **`111 / 120 (%92.5)`**, Birleşik Top-3 Aile **`112 / 120 (%93.3)`**.
+- **Güven Kademesi Dağılımı (`n=120`):** Python AST doğrulamalı `bulgu` (`B*`): **`3`** (`2` `kor_test_32`, `1` `ornek_12`, `0` `test`), satır alıntılı `aday_ajan`: **`58`** (`43` `test`, `10` `kor_test_32`, `5` `ornek_12`), tek-turlu yedek `aday_yedek`: **`41`** (`33` `test`, `4` `kor_test_32`, `4` `ornek_12`), `bulgu_yok`: **`18`**, `kanit_yetersiz`: **`0`**.
+- **Otomatik Yazılım ve Güvenlik Birim Testleri (`test_agent.py`):** **`54 / 54` geçti (`1.15 sn`)** — fail-closed `_sonlandir`, dar CORS / `127.0.0.1` dinleme, `CWE-22` sınır kontrolü (`CWE-287`/`863` reddi) ve yapılandırılmış `sonuc` doğrulaması dâhil.
+- **Ayrık Doğrulama (`python dogrulama/val_dogrula.py`, `val80`, `n=80`):** 4-sinyalli RRF'de `FT-v1` `%55.0 / %72.5`, **`FT-v4` `%63.7 / %78.8` (`%80.0` Aile-3)**, `FT-v5` `%61.3 / %80.0` (Top-1 gerilemesi).
 
 ### B. Donmuş 23-CWE Testi (`test`, `n=76`) — Taban (`qwen2.5:7b`) vs Teslim (`FT-v4` + `vulndb/` `10.385`)
 
@@ -116,18 +120,20 @@ Tüm test gruplarını tek tabloda birleştiren 120 sızıntısız örneklik ana
 | **5c. Agentic AI + Hibrit RAG + Hakem (Teslim: `FT-v4` + v4)** | **%75.0 (+19.7)** | **%88.2 (+15.8)** | **%78.9 (+18.4)** | **%89.5 (+13.2)** |
 | *Ek Karşılaştırma:* RAG + LLM (`qwen2.5-coder:7b` + v1, kod-özel) | %61.8 | %72.4 | %71.1 | %77.6 |
 
-- **Betik, Web & Uygulama Dilleri (`n=68`):** **`%77.9` Top-1 · `%89.7` Top-3 · `%79.4` Top-1 Aile · `%89.7` Top-3 Aile** (`0` kaçırılan açık, `14.64 sn/kod`).
+- **Betik, Web & Uygulama Dilleri (`n=68`):** **`%77.9` Top-1 · `%89.7` Top-3 · `%79.4` Top-1 Aile · `%89.7` Top-3 Aile** (`0` kaçırılan aday; toplam ajan hattı ort. `14.64 sn/kod`, tüm `n=76` ort. `15.16 sn/kod`).
 - **Kaynak Bazlı Kırılım (`n=76`):** Standart 4 benchmark (`n=47`) **`%83.0` Top-1 / `%89.4` Top-3**; gerçek üretim `CVEfixes` (`n=29`) **`%62.1` Top-1 (`+24.2`) / `%86.2` Top-3 (`+31.0`) / `%89.7` Top-3 Aile (`+31.1`)**.
-- **Ablasyonlar:** `FT-v2` (gürültülü BigVul/DiverseVul + çeldirici: `%64.5` T1 / `%77.6` T3), `FT-v3` (tekrarsız Aşama-2: `%72.4` / `%80.3`) ve `FT-v5` (`ckpt-201`, 3. ardışık turda hafif aşırı-güvenli kayma: `%75.0` / `%82.9`) elenmiş; tüm ölçütlerde en yüksek dengeyi veren **`FT-v4` + `vulndb/` `10.385` + MITRE Hakem** teslim sürümü olarak seçilmiştir.
+- **Şeffaflık Notları:** Donmuş `test` (`n=76`) kümesindeki tüm 76 tespit model adayıdır (`43` `aday_ajan` + `33` `aday_yedek`; AST `bulgu=0`). `CWE-200` 2–3. sıralarda `37/76` kez önerilmiş olup Top-3'e katkısı `2/76` (`+2.6` puan; hariç Top-3 `%85.5`); birincil metrik olan Top-1 (`%75.0`) bundan etkilenmez.
+- **Ablasyonlar:** `FT-v2` (gürültülü BigVul/DiverseVul + çeldirici: `%64.5` T1 / `%77.6` T3), `FT-v3` (tekrarsız Aşama-2: `%72.4` / `%80.3`) ve `FT-v5` (`ckpt-201`, `val80` Top-1 `%61.3 < %63.7`, donmuş `test` `%75.0` / `%82.9`) elenmiş; **`FT-v4` + `vulndb/` `10.385` + MITRE Hakem** teslim sürümü olarak seçilmiştir.
 
 ---
 
 ## 6. Dosya Özeti
 
 - `ortak.py` : 23-sınıf CWE eşlemesi, yerel model seçimi (`kod-analiz-ft`, `qwen3-emb-06b`), 11-dil tespiti ve yorum temizleyici
-- `veri_hazirla.py` & `sizinti_kontrol.py` : Sızıntısız veri hazırlama ve tüm `120` test örneği + `vulndb/` (`10.385` vektör) için 5 adımlı `%0.0` sızıntı doğrulaması
+- `veri_hazirla.py` & `sizinti_kontrol.py` : Sızıntısız veri hazırlama ve tüm `120` test örneği + `val_v3_clean` (`220`) + `vulndb/` (`10.385`) için 6 adımlı `%0.0` sızıntı doğrulaması
 - `rag_motoru.py` : `qwen3-emb-06b` (`np.dot`) + `Rich-BM25` hibrit araması (`hybrid_w=0.30`, `knn_k=13`, `prior_pow=0.45`), MITRE CWE Hakemi promptu ve LLM kod analizi
-- `agent.py` & `agent_araclari.py` : Salt okunur araç döngüsü, Python AST `B1` doğrulaması, 4-sinyalli Condorcet RRF (`2.2/0.9/1.7/1.2`) + MITRE CWE Hakemi ve kanıtlı rapor
-- `rag_servis.py`, `openwebui_kb/`, `Modelfile` : Open WebUI (Seçenek A Flask & Seçenek B Knowledge) teslim dosyaları
+- `agent.py` & `agent_araclari.py` : Salt okunur araç döngüsü, fail-closed `_sonlandir`, Python AST `B1` doğrulaması, 4-sinyalli Condorcet RRF (`2.2/0.9/1.7/1.2`) + MITRE CWE Hakemi ve yapılandırılmış `sonuc` çıktısı
+- `rag_servis.py`, `openwebui_kb/`, `Modelfile`, `Modelfile.ft`, `Modelfile.qwen3emb` : Open WebUI (Seçenek A loopback/CORS kısıtlı Flask & Seçenek B Knowledge) ve çevrimdışı Ollama teslim dosyaları
+- `dogrulama/` (`val_v3_clean.jsonl`, `val80_*.json`, `val_dogrula.py`) : Tekrarlanabilir ayrık doğrulama ve sürüm seçimi kanıtları
 - `ornek_kodlar/` (`12` dosya), `kor_test_32.json` (`32` kör örnek), `toplu_test.py` : 11 dilli `120` örneklik birleşik değerlendirme ve canlı demo paketi
-- `demo.py` / `degerlendir.py` / `degerlendir_ajan.py` / `rapor.py` / `test_agent.py` (`50` birim testi) : CLI deneme, kıyaslama ve doğrulama betikleri
+- `demo.py` / `degerlendir.py` / `degerlendir_ajan.py` / `rapor.py` / `test_agent.py` (`54` birim testi) : CLI deneme, kıyaslama ve doğrulama betikleri

@@ -12,7 +12,13 @@ from rag_motoru import VulnRAG
 sys.stdout.reconfigure(encoding="utf-8")
 
 
-def rapor_ozetle(rapor):
+def rapor_ozetle(rapor, sonuc=None):
+    if isinstance(sonuc, dict) and sonuc.get("durum") in (
+        "bulgu", "aday_ajan", "aday_yedek", "bulgu_yok", "kanit_yetersiz",
+    ):
+        cweler = [kanonik_yap(c) for c in (sonuc.get("cweler") or []) if c][:3]
+        return sonuc["durum"], cweler
+
     ilk = (rapor or "").splitlines()[0] if rapor else ""
     if "Araçla doğrulanmış bulgu var" in ilk:
         durum = "bulgu"
@@ -98,7 +104,7 @@ def ana():
             t0 = time.perf_counter()
             rapor, sonuc = agent.analiz_et(rag, k["vuln"], dil_ipucu=k["lang"], max_tok=900)
             sure = round(time.perf_counter() - t0, 2)
-            durum, cwe_ajan = rapor_ozetle(rapor)
+            durum, cwe_ajan = rapor_ozetle(rapor, sonuc)
             satir = {
                 "v": surum,
                 "id": k["id"],
@@ -110,6 +116,8 @@ def ana():
                 "adimlar": sonuc["adimlar"],
                 "cwe_ajan": cwe_ajan,
                 "sure_sn": sure,
+                "hakem_calisti": bool(sonuc.get("hakem_calisti", False)),
+                "hakem_sure_sn": float(sonuc.get("hakem_sure_sn", 0.0)),
             }
             with open(cikti, "a", encoding="utf-8") as f:
                 f.write(json.dumps(satir, ensure_ascii=False) + "\n")

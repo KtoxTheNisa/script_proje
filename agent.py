@@ -40,7 +40,7 @@ Final report formats (return on the final step or as soon as you have observed e
 1) AST-verified Python vulnerability (`B1`/`B2` returned in `dogrulanan_bulgular` by `cagrilari_incele`):
 {"durum":"bulgu","bulgular":[{"id":"B1","cwe":"CWE-78","alternatif_cweler":["CWE-94"],"fixed_code":"complete patched code"}],"adaylar":[]}
 2) Non-AST vulnerability (all non-Python languages, SQLi, Path Traversal, XSS, SSRF, Buffer Overflow, Crypto, Auth, etc.):
-{"durum":"aday","bulgular":[],"adaylar":[{"cwe":"CWE-89","alternatif_cweler":["CWE-79","CWE-200"],"gerekce":"Concise English explanation of the flaw","kanit":[{"id":"K1","satir":5,"alinti":"exact single line copied verbatim"}],"fixed_code":"complete patched code"}]}
+{"durum":"aday","bulgular":[],"adaylar":[{"cwe":"CWE-89","alternatif_cweler":["CWE-79"],"gerekce":"Concise English explanation of the flaw","kanit":[{"id":"K1","satir":5,"alinti":"exact single line copied verbatim"}],"fixed_code":"complete patched code"}]}
 3) Safe code (all sensitive operations already safely protected):
 {"durum":"bulgu_yok","bulgular":[],"adaylar":[]}
 4) Missing evidence:
@@ -431,9 +431,9 @@ def _kapsam_satiri(araclar):
 
 
 def _yedek_rapor(on, araclar, not_metni):
-    if on["durum"] == "Safe":
-        return "\n".join(["**Durum:** İncelenen kapsamda bulgu yok", *_kapsam_satiri(araclar),
-                          "Tek turlu RAG + LLM kontrolü de açık bulmadı. " + not_metni])
+    """Tek turlu RAG + LLM yedeği yalnızca açık adayı bildirir; kanıtsız 'bulgu yok' üretmez (fail-closed)."""
+    if not on or on.get("durum") != "Vulnerable" or not on.get("cwe"):
+        return "\n".join(["**Durum:** Kanıt yetersiz", *_kapsam_satiri(araclar), not_metni])
     satirlar = ["**Durum:** İncelenmesi gereken açık adayı var", *_kapsam_satiri(araclar),
                 "\n### Tek turlu RAG + LLM yedek analizinin tespit ettiği açık adayı", not_metni,
                 "", f"**CWE:** {on['cwe'][0]}"]
@@ -497,6 +497,8 @@ def _on_siniflandir(rag, araclar, max_tok, son_zaman):
 
     # Çelişki halinde (RAG+LLM, NoRAG ve kNN ilk sırada uyuşmuyorsa) aynı modelle MITRE CWE Hakemi çalıştır
     hakem_cweler = []
+    hakem_calisti = False
+    hakem_sure_sn = 0.0
     ilkler = {lst[0] for lst in (on["cwe"], norag_cweler, knn) if lst}
     kalan = son_zaman - time.monotonic()
     if len(ilkler) > 1 and kalan > 4 and hasattr(rag, "hakem_promptu"):
@@ -508,6 +510,8 @@ def _on_siniflandir(rag, araclar, max_tok, son_zaman):
                     adaylar.append(k)
         adaylar = adaylar[:3]
         if len(adaylar) >= 2:
+            hakem_calisti = True
+            t_hakem = time.perf_counter()
             try:
                 cwe_ornek = araclar.baslangic_sonuc.get("cwe_ornek") if isinstance(araclar.baslangic_sonuc, dict) else {}
                 hp = rag.hakem_promptu(araclar.kod, araclar.dil, adaylar, cwe_ornek, on.get("aciklama", ""), norag_aciklama)
@@ -524,17 +528,58 @@ def _on_siniflandir(rag, araclar, max_tok, son_zaman):
                         hakem_cweler.append(k)
             except Exception:
                 pass
+            finally:
+                hakem_sure_sn = round(time.perf_counter() - t_hakem, 3)
 
     birlesik = _rrf_cwe_birlestir(araclar.dil, on["cwe"], norag_cweler, knn, hakem_cweler)
     if birlesik:
         on = dict(on, cwe=birlesik)
+    on = dict(on, hakem_calisti=hakem_calisti, hakem_sure_sn=hakem_sure_sn)
     return on
+
+
+def _rapor_cweleri(rapor):
+    cweler = []
+    for x in re.findall(r"\*\*CWE:\*\*\s*(CWE-\d+)", rapor or "", re.I):
+        u = kanonik_yap(x)
+        if u not in cweler:
+            cweler.append(u)
+    for blok in re.findall(r"\*\*Alternatif CWE'ler:\*\*\s*([^\n]+)", rapor or "", re.I):
+        for x in re.findall(r"CWE-\d+", blok, re.I):
+            u = kanonik_yap(x)
+            if u not in cweler:
+                cweler.append(u)
+    return cweler[:3]
 
 
 def analiz_et(rag, kod="", *, dosya_adi="", dil_ipucu="", gecmis=(), max_tok=1200, zaman_asimi=ZAMAN_ASIMI):
     son_zaman = time.monotonic() + zaman_asimi
     iz = []
-    sonuc = {"dil": "Kod", "ornekler": [], "adimlar": iz}
+    sonuc = {
+        "dil": "Kod",
+        "ornekler": [],
+        "adimlar": iz,
+        "durum": "kanit_yetersiz",
+        "cweler": [],
+        "hakem_calisti": False,
+        "hakem_sure_sn": 0.0,
+    }
+
+    def _dondur(rapor, durum_kodu=None, cweler=None):
+        ilk = (rapor or "").splitlines()[0] if rapor else ""
+        if durum_kodu is None:
+            if "Araçla doğrulanmış bulgu var" in ilk:
+                durum_kodu = "bulgu"
+            elif "İncelenmesi gereken açık adayı var" in ilk:
+                durum_kodu = "aday_ajan"
+            elif "İncelenen kapsamda bulgu yok" in ilk:
+                durum_kodu = "bulgu_yok"
+            else:
+                durum_kodu = "kanit_yetersiz"
+        sonuc["durum"] = durum_kodu
+        sonuc["cweler"] = list(cweler[:3]) if cweler is not None else _rapor_cweleri(rapor)
+        return rapor, sonuc
+
     try:
         bloklar = list(KOD_BLOKLARI.finditer(kod)) if not dosya_adi else []
         talimat = KOD_BLOKLARI.sub("\n", kod).strip()[:1800] if bloklar else ""
@@ -543,16 +588,16 @@ def analiz_et(rag, kod="", *, dosya_adi="", dil_ipucu="", gecmis=(), max_tok=120
             dil_ipucu=dil_ipucu or (bloklar[0][1] if bloklar else ""),
         )
     except ValueError as hata:
-        return f"**Durum:** Kanıt yetersiz\n{hata}", sonuc
+        return _dondur(f"**Durum:** Kanıt yetersiz\n{hata}", "kanit_yetersiz", [])
     sonuc.update(dil=araclar.dil, ornekler=araclar.rag_ornekleri)
     try:
         referanslar = araclar.baslangic_rag(son_zaman)
     except TimeoutError:
-        return "**Durum:** Kanıt yetersiz\nRAG araması için süre kalmadı.", sonuc
+        return _dondur("**Durum:** Kanıt yetersiz\nRAG araması için süre kalmadı.", "kanit_yetersiz", [])
     except Exception:
         if time.monotonic() >= son_zaman:
-            return "**Durum:** Kanıt yetersiz\nAnaliz zaman aşımına uğradı.", sonuc
-        return "**Durum:** Kanıt yetersiz\nBaşlangıç RAG örnekleri alınamadı.", sonuc
+            return _dondur("**Durum:** Kanıt yetersiz\nAnaliz zaman aşımına uğradı.", "kanit_yetersiz", [])
+        return _dondur("**Durum:** Kanıt yetersiz\nBaşlangıç RAG örnekleri alınamadı.", "kanit_yetersiz", [])
 
     on_sinif = (
         _on_siniflandir(rag, araclar, max_tok, son_zaman)
@@ -560,11 +605,14 @@ def analiz_et(rag, kod="", *, dosya_adi="", dil_ipucu="", gecmis=(), max_tok=120
         else None
     )
     araclar.on_sinif = on_sinif
+    if isinstance(on_sinif, dict):
+        sonuc["hakem_calisti"] = bool(on_sinif.get("hakem_calisti", False))
+        sonuc["hakem_sure_sn"] = float(on_sinif.get("hakem_sure_sn", 0.0))
 
     def _sonlandir(rapor):
         ilk = rapor.splitlines()[0] if rapor else ""
         if "bulgu yok" not in ilk and "Kanıt yetersiz" not in ilk:
-            return rapor, sonuc
+            return _dondur(rapor)
         ajan_guvenli = "bulgu yok" in ilk
         if on_sinif is not None and on_sinif["durum"] in ("Safe", "Vulnerable"):
             yedek = on_sinif
@@ -576,19 +624,20 @@ def analiz_et(rag, kod="", *, dosya_adi="", dil_ipucu="", gecmis=(), max_tok=120
                 if yedek["cwe"] and any(b["cwe"] == yedek["cwe"][0] for b in araclar.bulgular.values())
                 else None
             )
-            return _rapor({
+            ast_rapor = _rapor({
                 "durum": "bulgu",
                 "bulgular": [
                     {"id": bid, "cwe": b["cwe"], **({"fixed_code": yama_kodu} if i == 0 and yama_kodu else {})}
                     for i, (bid, b) in enumerate(list(araclar.bulgular.items())[:4])
                 ],
                 "adaylar": [],
-            }, araclar), sonuc
+            }, araclar)
+            return _dondur(ast_rapor, "bulgu")
         if yedek and yedek["durum"] == "Vulnerable":
-            return _yedek_rapor(yedek, araclar, "Ajan döngüsü satır kanıtlı bulgu üretemedi; sonuç tek turlu RAG + LLM analizine dayanır."), sonuc
-        if yedek and yedek["durum"] == "Safe" and "Kanıt yetersiz" in ilk:
-            return _yedek_rapor(yedek, araclar, "Ajan döngüsü kanıta dayalı rapor üretemedi."), sonuc
-        return rapor, sonuc
+            y_rapor = _yedek_rapor(yedek, araclar, "Ajan döngüsü satır kanıtlı bulgu üretemedi; sonuç tek turlu RAG + LLM analizine dayanır.")
+            return _dondur(y_rapor, "aday_yedek", yedek["cwe"])
+        # Fail-closed: Ajan 'Kanıt yetersiz' döndüğünde tek-turlu 'Safe' tahminiyle asla 'bulgu_yok' üretilmez.
+        return _dondur(rapor)
 
     izinli = {
         "kod_oku": araclar.kod_oku,
@@ -729,7 +778,7 @@ def analiz_et(rag, kod="", *, dosya_adi="", dil_ipucu="", gecmis=(), max_tok=120
                         "adaylar": ek_adaylar[:max(0, 4 - len(araclar.bulgular))],
                     }
                     try:
-                        return _rapor(ast_karar, araclar), sonuc
+                        return _dondur(_rapor(ast_karar, araclar), "bulgu")
                     except (TypeError, ValueError):
                         pass
                 if (
@@ -820,7 +869,7 @@ def analiz_et(rag, kod="", *, dosya_adi="", dil_ipucu="", gecmis=(), max_tok=120
             {"role": "user", "content": json.dumps({"arac_sonucu": ad, "veri": veri}, ensure_ascii=False)},
         ])
     if time.monotonic() >= son_zaman:
-        return "**Durum:** Kanıt yetersiz\nAnaliz zaman aşımına uğradı.", sonuc
+        return _dondur("**Durum:** Kanıt yetersiz\nAnaliz zaman aşımına uğradı.", "kanit_yetersiz", [])
     return _sonlandir(f"**Durum:** Kanıt yetersiz\n{neden}")
 
 

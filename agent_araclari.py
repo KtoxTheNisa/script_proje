@@ -203,7 +203,7 @@ def guvenli_yapi_mi(cwe, dil, kod, satir=None):
             hedef_metin = satirlar[satir - 1]
         return bool(re.search(r"\.\s*(?:textContent|innerText)\s*=", hedef_metin))
 
-    if cwe in ("CWE-22", "CWE-287", "CWE-863") and dil == "Python":
+    if cwe == "CWE-22" and dil == "Python":
         try:
             agac = ast.parse(kod)
         except SyntaxError:
@@ -226,13 +226,7 @@ def guvenli_yapi_mi(cwe, dil, kod, satir=None):
             for n in ast.walk(agac)
         )
         if kanonik and onek_kontrol:
-            if cwe == "CWE-22":
-                return True
-            if not re.search(
-                r"\b(?:auth|login|password|token|session|role|admin|permission|user_id|current_user)\b",
-                kod, re.I,
-            ):
-                return True
+            return True
 
     return False
 

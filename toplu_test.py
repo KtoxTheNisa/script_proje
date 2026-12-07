@@ -114,14 +114,21 @@ def rapor_yazdir(test76_yol="sonuc_ajan_test.jsonl", kor32_yol="sonuc_kor_test_3
     if tot:
         fpr = (tot["fp"] / tot["n_safe"]) if tot["n_safe"] else 0.0
         tpr = (tot["tp"] / tot["n_vuln"]) if tot["n_vuln"] else 0.0
+        say = Counter(r.get("durum", "") for r in hepsi)
         print(
             f"\n-> Özet ({tot['n']} örnek): "
             f"Güvenli/Zafiyet Ayrımı={tot['sinif']}/{tot['n']} ({tot['sinif']/tot['n']:.1%}) | "
-            f"Recall(TPR)={tot['tp']}/{tot['n_vuln']} ({tpr:.1%}) | "
+            f"Aday/Bulgu Recall={tot['tp']}/{tot['n_vuln']} ({tpr:.1%}) | "
             f"Yanlış Alarm(FPR)={tot['fp']}/{tot['n_safe']} ({fpr:.1%}) | "
             f"Top-1={tot['t1']}/{tot['n']} ({tot['t1']/tot['n']:.1%}) | "
             f"Top-3={tot['t3']}/{tot['n']} ({tot['t3']/tot['n']:.1%}) | "
             f"Top-3 Aile={tot['a3']}/{tot['n']} ({tot['a3']/tot['n']:.1%})"
+        )
+        print(
+            f"-> Güven kademesi dağılımı (n={len(hepsi)}): "
+            f"AST bulgu={say['bulgu']}, aday_ajan={say['aday_ajan']}, "
+            f"aday_yedek={say['aday_yedek']}, bulgu_yok={say['bulgu_yok']}, "
+            f"kanit_yetersiz={say['kanit_yetersiz']}"
         )
     return ozetler
 
@@ -140,11 +147,13 @@ def calistir(llm_model=None, db_klasor="vulndb"):
         t0 = time.perf_counter()
         rapor, sonuc = agent.analiz_et(rag, dosya_adi=yol, max_tok=900)
         sure = round(time.perf_counter() - t0, 2)
-        durum, cwe_aj = rapor_ozetle(rapor)
+        durum, cwe_aj = rapor_ozetle(rapor, sonuc)
         satir = {
             "id": os.path.basename(yol), "lang": dil, "beklenen": beklenen,
             "gercek": [kanonik_yap(c) for c in cwes], "durum": durum,
             "adimlar": sonuc["adimlar"], "cwe_ajan": cwe_aj, "sure_sn": sure,
+            "hakem_calisti": bool(sonuc.get("hakem_calisti", False)),
+            "hakem_sure_sn": float(sonuc.get("hakem_sure_sn", 0.0)),
         }
         ornek_sonuc.append(satir)
         p = satir_degerlendir(satir)
@@ -161,11 +170,13 @@ def calistir(llm_model=None, db_klasor="vulndb"):
         t0 = time.perf_counter()
         rapor, sonuc = agent.analiz_et(rag, o["kod"], dil_ipucu=o["lang"], max_tok=900)
         sure = round(time.perf_counter() - t0, 2)
-        durum, cwe_aj = rapor_ozetle(rapor)
+        durum, cwe_aj = rapor_ozetle(rapor, sonuc)
         satir = {
             "id": o["ad"], "lang": o["lang"], "beklenen": o["beklenen"],
             "gercek": [kanonik_yap(c) for c in o["cwes"]], "durum": durum,
             "adimlar": sonuc["adimlar"], "cwe_ajan": cwe_aj, "sure_sn": sure,
+            "hakem_calisti": bool(sonuc.get("hakem_calisti", False)),
+            "hakem_sure_sn": float(sonuc.get("hakem_sure_sn", 0.0)),
         }
         kor_sonuc.append(satir)
         p = satir_degerlendir(satir)
