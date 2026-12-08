@@ -74,6 +74,8 @@ class VulnRAG:
                 kayit_ayar = {}
 
         try:
+            if not os.path.exists(os.path.join(db_klasor, "chroma.sqlite3")):
+                raise FileNotFoundError("chroma.sqlite3 yok; taşınabilir .npz yedeği kullanılacak")
             import chromadb
             from chromadb.config import Settings
             istemci = chromadb.PersistentClient(path=db_klasor, settings=Settings(anonymized_telemetry=False))

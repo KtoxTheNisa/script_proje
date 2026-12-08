@@ -2,4 +2,5 @@ cvefixes/
 veri_kaynaklari/
 __pycache__/
 *.zip
+!rag.zip
 *.db
