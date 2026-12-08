@@ -94,13 +94,14 @@ Tüm test gruplarını tek tabloda birleştiren 120 sızıntısız örneklik ana
 
 | Test Grubu (`%0.0` Sızıntı) | `n` | Güvenli/Zafiyet Ayrımı | Top-1 | Top-3 | Aile-1 | Aile-3 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| 1. Donmuş 23-CWE Testi (`test`, gerçek CVE + 4 benchmark) | 76 | **%100.0** (`76/76`) | %75.0 | **%88.2** | %78.9 | **%89.5** |
+| 1. Donmuş 23-CWE Testi (`test`, gerçek CVE + 4 benchmark) | 76 | **%100.0** (`76/76`) | %75.0 | **%86.8** | %78.9 | **%88.2** |
 | 2. 11-Dilli Güvenli/Zafiyetli Kör Test (`kor_test_32.json`) | 32 | **%100.0** (`32/32`) | **%100.0** | **%100.0** | **%100.0** | **%100.0** |
 | 3. 11-Dilli Demo Dosyaları (`ornek_kodlar/`, 12 dosya) | 12 | **%100.0** (`12/12`) | **%100.0** | **%100.0** | **%100.0** | **%100.0** |
-| **TOPLAM BİRLEŞİK MASTER TEST** | **120** | **%100.0 (`120/120`)** | **%84.2 (`101/120`)** | **%92.5 (`111/120`)** | **%86.7 (`104/120`)** | **%93.3 (`112/120`)** |
+| **TOPLAM BİRLEŞİK MASTER TEST** | **120** | **%100.0 (`120/120`)** | **%84.2 (`101/120`)** | **%91.7 (`110/120`)** | **%86.7 (`104/120`)** | **%92.5 (`111/120`)** |
 
-- **Özet (`n=120`):** Güvenli/Zafiyet Ayrımı **`120 / 120 (%100.0)`**, Aday/Bulgu Recall **`102 / 102 (%100.0)`**, Yanlış Alarm Oranı (FPR) **`0 / 18 (%0.0; Wilson %95 GA: [%0.0, %17.6])`**, Birleşik Top-1 **`101 / 120 (%84.2)`**, Birleşik Top-3 **`111 / 120 (%92.5)`**, Birleşik Top-3 Aile **`112 / 120 (%93.3)`**.
-- **Güven Kademesi Dağılımı (`n=120`):** Python AST doğrulamalı `bulgu` (`B*`): **`3`** (`2` `kor_test_32`, `1` `ornek_12`, `0` `test`), satır alıntılı `aday_ajan`: **`58`** (`43` `test`, `10` `kor_test_32`, `5` `ornek_12`), tek-turlu yedek `aday_yedek`: **`41`** (`33` `test`, `4` `kor_test_32`, `4` `ornek_12`), `bulgu_yok`: **`18`**, `kanit_yetersiz`: **`0`**.
+- **Özet (`n=120`, güncel sertleştirilmiş kod üzerinde yeniden koşuldu):** Güvenli/Zafiyet Ayrımı **`120 / 120 (%100.0)`**, Aday/Bulgu Recall **`102 / 102 (%100.0)`**, Yanlış Alarm Oranı (FPR) **`0 / 18 (%0.0; Wilson %95 GA: [%0.0, %17.6])`**, Birleşik Top-1 **`101 / 120 (%84.2)`**, Birleşik Top-3 **`110 / 120 (%91.7)`**, Birleşik Top-3 Aile **`111 / 120 (%92.5)`**.
+- **Güven Kademesi Dağılımı (`n=120`):** Python AST doğrulamalı `bulgu` (`B*`): **`3`** (`2` `kor_test_32`, `1` `ornek_12`, `0` `test`), satır alıntılı `aday_ajan`: **`60`** (`43` `test`, `10` `kor_test_32`, `7` `ornek_12`), tek-turlu yedek `aday_yedek`: **`39`** (`33` `test`, `4` `kor_test_32`, `2` `ornek_12`), `bulgu_yok`: **`18`**, `kanit_yetersiz`: **`0`**.
+- **Ölçülen Hakem ve Hat Süreleri (`n=120`):** MITRE CWE Hakemi `49 / 120` (`%40.8`) örnekte devreye girmiş ve ortalama **`2.18 sn`** (`min 1.73 sn`, `max 2.44 sn`) sürmüştür (`test`: `43/76`, ort. `2.17 sn`, toplam ajan hattı ort. `15.92 sn/kod`; `kor_test_32`: `8.24 sn/kod`; `ornek_12`: `11.47 sn/kod`).
 - **Otomatik Yazılım ve Güvenlik Birim Testleri (`test_agent.py`):** **`54 / 54` geçti (`1.15 sn`)** — fail-closed `_sonlandir`, dar CORS / `127.0.0.1` dinleme, `CWE-22` sınır kontrolü (`CWE-287`/`863` reddi) ve yapılandırılmış `sonuc` doğrulaması dâhil.
 - **Ayrık Doğrulama (`python dogrulama/val_dogrula.py`, `val80`, `n=80`):** 4-sinyalli RRF'de `FT-v1` `%55.0 / %72.5`, **`FT-v4` `%63.7 / %78.8` (`%80.0` Aile-3)**, `FT-v5` `%61.3 / %80.0` (Top-1 gerilemesi).
 
@@ -117,12 +118,12 @@ Tüm test gruplarını tek tabloda birleştiren 120 sızıntısız örneklik ana
 | **4b. Tek-Turlu RAG + LLM (`FT-v4` + `vulndb_v4`)** | **%73.7 (+18.4)** | **%82.9 (+10.5)** | **%77.6** | **%84.2** |
 | 5a. Agentic AI + RAG (Taban: `qwen2.5:7b` + v1) | %55.3 | %72.4 | %60.5 | %76.3 |
 | 5b. Agentic AI + RAG (Ara Sürüm: `FT-v1` + v3 `6.794`) | %75.0 | %81.6 | %76.3 | %82.9 |
-| **5c. Agentic AI + Hibrit RAG + Hakem (Teslim: `FT-v4` + v4)** | **%75.0 (+19.7)** | **%88.2 (+15.8)** | **%78.9 (+18.4)** | **%89.5 (+13.2)** |
+| **5c. Agentic AI + Hibrit RAG + Hakem (Teslim: `FT-v4` + v4)** | **%75.0 (+19.7)** | **%86.8 (+14.4)** | **%78.9 (+18.4)** | **%88.2 (+11.9)** |
 | *Ek Karşılaştırma:* RAG + LLM (`qwen2.5-coder:7b` + v1, kod-özel) | %61.8 | %72.4 | %71.1 | %77.6 |
 
-- **Betik, Web & Uygulama Dilleri (`n=68`):** **`%77.9` Top-1 · `%89.7` Top-3 · `%79.4` Top-1 Aile · `%89.7` Top-3 Aile** (`0` kaçırılan aday; toplam ajan hattı ort. `14.64 sn/kod`, tüm `n=76` ort. `15.16 sn/kod`).
-- **Kaynak Bazlı Kırılım (`n=76`):** Standart 4 benchmark (`n=47`) **`%83.0` Top-1 / `%89.4` Top-3**; gerçek üretim `CVEfixes` (`n=29`) **`%62.1` Top-1 (`+24.2`) / `%86.2` Top-3 (`+31.0`) / `%89.7` Top-3 Aile (`+31.1`)**.
-- **Şeffaflık Notları:** Donmuş `test` (`n=76`) kümesindeki tüm 76 tespit model adayıdır (`43` `aday_ajan` + `33` `aday_yedek`; AST `bulgu=0`). `CWE-200` 2–3. sıralarda `37/76` kez önerilmiş olup Top-3'e katkısı `2/76` (`+2.6` puan; hariç Top-3 `%85.5`); birincil metrik olan Top-1 (`%75.0`) bundan etkilenmez.
+- **Betik, Web & Uygulama Dilleri (`n=68`):** **`%77.9` Top-1 · `%88.2` Top-3 · `%79.4` Top-1 Aile · `%88.2` Top-3 Aile** (`0` kaçırılan aday; toplam ajan hattı ort. `15.30 sn/kod`, tüm `n=76` ort. `15.92 sn/kod`).
+- **Kaynak Bazlı Kırılım (`n=76`):** Standart 4 benchmark (`n=47`) **`%83.0` Top-1 / `%87.2` Top-3**; gerçek üretim `CVEfixes` (`n=29`) **`%62.1` Top-1 (`+24.2`) / `%86.2` Top-3 (`+31.0`) / `%89.7` Top-3 Aile (`+31.1`)**.
+- **Şeffaflık Notları:** Donmuş `test` (`n=76`) kümesindeki tüm 76 tespit model adayıdır (`43` `aday_ajan` + `33` `aday_yedek`; AST `bulgu=0`). `CWE-200` 2–3. sıralarda `37/76` kez önerilmiş olup Top-3'e katkısı `2/76` (`+2.6` puan; hariç Top-3 `%84.2`); birincil metrik olan Top-1 (`%75.0`) bundan etkilenmez.
 - **Ablasyonlar:** `FT-v2` (gürültülü BigVul/DiverseVul + çeldirici: `%64.5` T1 / `%77.6` T3), `FT-v3` (tekrarsız Aşama-2: `%72.4` / `%80.3`) ve `FT-v5` (`ckpt-201`, `val80` Top-1 `%61.3 < %63.7`, donmuş `test` `%75.0` / `%82.9`) elenmiş; **`FT-v4` + `vulndb/` `10.385` + MITRE Hakem** teslim sürümü olarak seçilmiştir.
 
 ---
