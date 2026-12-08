@@ -12,6 +12,7 @@
 | **Grup Üyeleri** | **Nisanur Çelebi** (`24118080069`, CENG367) · **Umida Salyyeva** (`23118080411`, CENG367) · **Zülal Güneş** (`23118080789`, CENG472) |
 | **Teslim Paketi** | [`rag.zip`](rag.zip) *(kodlar, 10.385 vektörlü taşınabilir `vulndb/`, `ornek_kodlar/`, `openwebui_kb/` ve tutorial)* |
 | **Kurulum & RAG Embed Rehberi** | **[HOW_TO_IMPLEMENT.md](HOW_TO_IMPLEMENT.md)** *(Ollama & Ubuntu WSL adım adım RAG embedding + örnek çalıştırmalar)* |
+| **Eğitilmiş Model Dosyaları (GGUF)** | **[HuggingFace (`peachyogurt/kod-analiz-ft-v4-gguf`)](https://huggingface.co/peachyogurt/kod-analiz-ft-v4-gguf)** · **[Google Drive Yedek Klasörü](https://drive.google.com/drive/folders/1R3ZeOWgMjpyU3OHlrDjVDCBnAz-Zfg7I)** *(GitHub 100 MB sınırı nedeniyle; indirdikten sonra %100 çevrimdışı `ollama create` ile kurulur)* |
 | **Lisans** | **[MIT License](LICENSE)** |
 
 ---
@@ -26,13 +27,24 @@ Desteklenen 11 programlama dili: **Python, PHP, JavaScript, TypeScript, Ruby, Ja
 
 ## 1. Çevrimdışı teslim hazırlığı
 
-Varsayılan üretim modelleri **`kod-analiz-ft`** (`Qwen2.5-7B-Instruct` QLoRA `FT-v4` `Q4_K_M`, `4.68 GB`) ve **`qwen3-emb-06b`** (`Qwen3-Embedding-0.6B-Q8_0`, `639 MB`), bilgi tabanı ise depodaki hazır **`vulndb/`** (`10.385` temiz vektör) klasörüdür.
+Varsayılan üretim modelleri **`kod-analiz-ft`** (`Qwen2.5-7B-Instruct` QLoRA `FT-v4` `Q4_K_M`, `4.36 GB`) ve **`qwen3-emb-06b`** (`Qwen3-Embedding-0.6B-Q8_0`, `610 MB`), bilgi tabanı ise depodaki hazır **`vulndb/`** (`10.385` temiz vektör) klasörüdür.
+
+GitHub'ın 100 MB dosya sınırı nedeniyle iki `.gguf` modeli tek seferlik indirme için hem **HuggingFace** hem **Google Drive** üzerinde sunulmuştur:
+- **HuggingFace:** https://huggingface.co/peachyogurt/kod-analiz-ft-v4-gguf
+  - [`kod-analiz-ft-v4_Q4_K_M.gguf`](https://huggingface.co/peachyogurt/kod-analiz-ft-v4-gguf/resolve/main/kod-analiz-ft-v4_Q4_K_M.gguf) (`4.36 GB`)
+  - [`Qwen3-Embedding-0.6B-Q8_0.gguf`](https://huggingface.co/peachyogurt/kod-analiz-ft-v4-gguf/resolve/main/Qwen3-Embedding-0.6B-Q8_0.gguf) (`610 MB`)
+- **Google Drive Yedek:** https://drive.google.com/drive/folders/1R3ZeOWgMjpyU3OHlrDjVDCBnAz-Zfg7I
 
 ```bash
-# 1) Fine-tuned LLM (Qwen2.5-7B-Instruct QLoRA FT-v4 Q4_K_M — kod-analiz-ft-v4_Q4_K_M.gguf, 4.68 GB)
+# 0) İki GGUF dosyasını proje klasörüne bir kez indirin (veya Google Drive / USB'den kopyalayın):
+curl -L -o kod-analiz-ft-v4_Q4_K_M.gguf https://huggingface.co/peachyogurt/kod-analiz-ft-v4-gguf/resolve/main/kod-analiz-ft-v4_Q4_K_M.gguf
+curl -L -o Qwen3-Embedding-0.6B-Q8_0.gguf https://huggingface.co/peachyogurt/kod-analiz-ft-v4-gguf/resolve/main/Qwen3-Embedding-0.6B-Q8_0.gguf
+
+# Bu noktadan sonra interneti tamamen kapatabilirsiniz (%100 offline):
+# 1) Fine-tuned LLM (Qwen2.5-7B-Instruct QLoRA FT-v4 Q4_K_M)
 ollama create kod-analiz-ft -f Modelfile.ft
 
-# 2) Çok dilli embedding (Qwen3-Embedding-0.6B-Q8_0.gguf, 639 MB)
+# 2) Çok dilli embedding (Qwen3-Embedding-0.6B-Q8_0.gguf)
 ollama create qwen3-emb-06b -f Modelfile.qwen3emb
 ```
 

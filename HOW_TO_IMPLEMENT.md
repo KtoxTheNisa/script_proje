@@ -101,11 +101,20 @@ python -m pip install -r requirements.txt
 
 ## 3. Yerel Ollama Modellerini Tanımlama
 
-### Seçenek A: Proje Üretim Modelleri (GGUF Dosyalarıyla %100 Çevrimdışı)
+### Seçenek A: Eğitilmiş Üretim Modelleri (`FT-v4`, %100 Çevrimdışı Çalışma — Önerilen)
 
-Harici taşınan `kod-analiz-ft-v4_Q4_K_M.gguf` (4.68 GB) ve `Qwen3-Embedding-0.6B-Q8_0.gguf` (639 MB) dosyalarını proje köküne yerleştirip tek seferde Ollama'ya aktarın:
+GitHub 100 MB dosya sınırı nedeniyle iki `.gguf` dosyası hem **HuggingFace** hem **Google Drive** üzerinden tek seferlik indirmeye açıktır:
+- **HuggingFace:** https://huggingface.co/peachyogurt/kod-analiz-ft-v4-gguf
+- **Google Drive Yedek:** https://drive.google.com/drive/folders/1R3ZeOWgMjpyU3OHlrDjVDCBnAz-Zfg7I
 
 ```bash
+# 1) İki GGUF dosyasını proje köküne indirin (veya Google Drive / USB'den kopyalayın):
+curl -L -o kod-analiz-ft-v4_Q4_K_M.gguf \
+  https://huggingface.co/peachyogurt/kod-analiz-ft-v4-gguf/resolve/main/kod-analiz-ft-v4_Q4_K_M.gguf
+curl -L -o Qwen3-Embedding-0.6B-Q8_0.gguf \
+  https://huggingface.co/peachyogurt/kod-analiz-ft-v4-gguf/resolve/main/Qwen3-Embedding-0.6B-Q8_0.gguf
+
+# 2) Bu adımdan sonra interneti tamamen kapatıp %100 offline olarak Ollama'ya aktarın:
 ollama create kod-analiz-ft -f Modelfile.ft
 ollama create qwen3-emb-06b -f Modelfile.qwen3emb
 ollama list
