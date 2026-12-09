@@ -8,7 +8,7 @@
 | :--- | :--- |
 | **Üniversite & Dersler** | Gazi Üniversitesi — **CENG367 (Scripting Languages)** & **CENG472 (Secure Coding)** |
 | **Öğretim Üyesi** | Dr. Öğr. Üyesi Uraz Yavanoğlu |
-| **Grup No** | `[Grup No]` |
+| **Grup No** | 8 |
 | **Grup Üyeleri** | **Nisanur Çelebi** (`24118080069`, CENG367) · **Umida Salyyeva** (`23118080411`, CENG367) · **Zülal Güneş** (`23118080789`, CENG472) |
 | **Teslim Paketi** | [`rag.zip`](rag.zip) *(kodlar, 10.385 vektörlü taşınabilir `vulndb/`, `ornek_kodlar/`, `openwebui_kb/` ve tutorial)* |
 | **Kurulum & RAG Embed Rehberi** | **[HOW_TO_IMPLEMENT.md](HOW_TO_IMPLEMENT.md)** *(Ollama & Ubuntu WSL adım adım RAG embedding + örnek çalıştırmalar)* |
