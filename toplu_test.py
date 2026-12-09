@@ -89,7 +89,7 @@ def rapor_yazdir(test76_yol="sonuc_ajan_test.jsonl", kor32_yol="sonuc_kor_test_3
         print("Henüz sonuç dosyası bulunamadı. Önce `python toplu_test.py calistir` çalıştırın.")
         return None
 
-    print(f"=== BİRLEŞİK MASTER TEST RAPORU (n={len(hepsi)}, %0.0 Sızıntı, 11 Dil, 23 CWE + Güvenli) ===")
+    print(f"=== BİRLEŞİK DEĞERLENDİRME RAPORU (n={len(hepsi)}, 11 Dil, 23 CWE + Güvenli) ===")
     print(f"{'Test Grubu':44}{'n':>5}{'Sınıf/Güv':>12}{'Top-1':>10}{'Top-3':>10}{'Aile-1':>10}{'Aile-3':>10}")
     print("-" * 101)
     ozetler = {}

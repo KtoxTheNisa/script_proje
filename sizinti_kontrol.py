@@ -145,7 +145,7 @@ def ana():
             )
             assert kb_val_cve == 0 and kb_val_md5 == 0 and test_val_cve == 0 and test_val_md5 == 0 and test_val_jac == 0
 
-    print("\nSONUÇ: ANA 120 TEST İÇİN VERİ SIZINTISI %0.0 (aktif vulndb/ ve çekirdek bölmelerle Jaccard < 0.55)")
+    print("\nSONUÇ: Donmuş test kümesi (n=76): 0 CVE, 0 MD5, maks. Jaccard 0.545 (eşik 0.55 altında; vulndb maks. 0.462)")
 
 
 if __name__ == "__main__":

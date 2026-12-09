@@ -1,4 +1,4 @@
-"""Ayrık doğrulama kümesi (val_v3_clean, n=220) ve val80 sürüm seçimi (FT-v1 / FT-v4 / FT-v5) doğrulama betiği.
+"""Ara doğrulama kümesi (val_v3_clean, n=220) ve val80 sürüm karşılaştırması (FT-v1 / FT-v4 / FT-v5) betiği.
 
 Kullanım:
   python dogrulama/val_dogrula.py          # val80 (FT-v1 / FT-v4 / FT-v5) sonuçlarını ve sızıntı durumunu raporlar
@@ -35,7 +35,8 @@ def _rrf4(kayit):
 
 
 def val80_raporu():
-    print("=== AYRIK DOĞRULAMA (val80, val_v3_clean alt kümesi, n=80) SÜRÜM SEÇİMİ ===")
+    print("=== ARA DOĞRULAMA (val80, val_v3_clean alt kümesi, n=80) SÜRÜM KARŞILAŞTIRMASI ===")
+    print("Not: test (n=76) ile 0 çakışma; vulndb/ ile 43/220 (Jaccard>=0.55) ve eğitimle 37/80 çakışma vardır.")
     print(f"{'Model Sürümü':24}{'RAG+LLM T1/T3':>16}{'NoRAG T1':>11}{'Hakem T1':>11}{'4-RRF T1/T3':>16}{'Aile-3':>9}")
     print("-" * 87)
     sonuclar = {}

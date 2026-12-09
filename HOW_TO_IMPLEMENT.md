@@ -2,7 +2,7 @@
 
 **Gazi Üniversitesi — CENG367 (Scripting Languages) & CENG472 (Secure Coding)**  
 **Öğretim Üyesi:** Dr. Öğr. Üyesi Uraz Yavanoğlu  
-**Proje Ekibi:** Nisanur Çelebi (`24118080069`) · Umida Salyyeva (`23118080411`) · Zülal Güneş (`23118080789`)  
+**Grup No:** 8 · **Proje Ekibi:** Nisanur Çelebi (`24118080069`) · Umida Salyyeva (`23118080411`) · Zülal Güneş (`23118080789`)  
 **Lisans:** MIT License ([LICENSE](LICENSE))
 
 Bu kılavuz; **`rag.zip`** teslim paketinin veya GitHub deposunun **Ubuntu WSL2** ve **Windows** üzerinde tamamen yerel/çevrimdışı (offline) olarak nasıl kurulacağını, **Ollama ile RAG vektörlerinin nasıl embed edileceğini (`vektor_kaydet.py`)**, servisin nasıl çalıştırılacağını ve gerçek örnek çıktılarını adım adım anlatır.
@@ -310,7 +310,7 @@ python3 sizinti_kontrol.py
 # -> [4] Aktif vulndb/ (10385) <-> test (76)         | CVE:0 | MD5:0 | Jaccard>=0.55:0 | Maks:0.462
 # -> [5] Aktif vulndb/ (10385) <-> kor_test_32 (32)  | MD5:0 | Jaccard>=0.55:0 | Maks:0.467
 # -> [5] Aktif vulndb/ (10385) <-> ornek_kodlar (12) | MD5:0 | Jaccard>=0.55:0 | Maks:0.370
-# -> SONUÇ: ANA 120 TEST İÇİN VERİ SIZINTISI %0.0
+# -> SONUÇ: Donmuş test kümesi (n=76): 0 CVE, 0 MD5, maks. Jaccard 0.545 (eşik 0.55 altında; vulndb maks. 0.462)
 
 # 3) 120 örneklik birleşik özet ve güven kademesi dağılımı
 python3 toplu_test.py rapor

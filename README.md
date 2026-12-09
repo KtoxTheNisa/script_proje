@@ -19,7 +19,7 @@
 
 Kaynak kodu yerel ve çevrimdışı ortamda inceleyen, açık adaylarını kaynak satırlarıyla raporlayan ve düzeltilmiş kod (`Fixed Code`) öneren Agentic AI + hibrit RAG tabanlı analiz sistemi. Bilgi tabanı **23 ana MITRE CWE sınıfını** kapsar.
 
-Sistem; kod-özel (coder/codex) modeller kullanmadan, genel **`Qwen2.5-7B-Instruct`** tabanı üzerine **%0.0 veri sızıntılı iki aşamalı deneyim-tekrarlı QLoRA (`FT-v4`)** ile ince ayarlanmış yerel **`kod-analiz-ft`** modeli, genel çok dilli **`qwen3-emb-06b`** (`Qwen3-Embedding-0.6B`, 32K bağlam) embedding modeli, **`vulndb/`** (**10.385** temiz çiftli vektör — ChromaDB + `vektorler.npz`), kod-farkındalıklı **`np.dot` + `Rich-BM25` hibrit araması** (`hybrid_w=0.30`, `knn_k=13`, ters sınıf-frekansı `prior_pow=0.45`) ve çelişki durumlarında aynı modelle çalışan **Eğitilmiş Karşılaştırmalı MITRE CWE Hakemi** ile çalışır. Çalışma anında PyTorch veya bulut API gerektirmez.
+Sistem; kod-özel (coder/codex) modeller kullanmadan, genel **`Qwen2.5-7B-Instruct`** tabanı üzerine **iki aşamalı deneyim-tekrarlı QLoRA (`FT-v4`)** ile ince ayarlanmış yerel **`kod-analiz-ft`** modeli, genel çok dilli **`qwen3-emb-06b`** (`Qwen3-Embedding-0.6B`, 32K bağlam) embedding modeli, **`vulndb/`** (**10.385** temiz çiftli vektör — ChromaDB + `vektorler.npz`), kod-farkındalıklı **`np.dot` + `Rich-BM25` hibrit araması** (`hybrid_w=0.30`, `knn_k=13`, ters sınıf-frekansı `prior_pow=0.45`) ve çelişki durumlarında aynı modelle çalışan **Eğitilmiş Karşılaştırmalı MITRE CWE Hakemi** ile çalışır. Çalışma anında PyTorch veya bulut API gerektirmez.
 
 Desteklenen 11 programlama dili: **Python, PHP, JavaScript, TypeScript, Ruby, Java, Go, C#, Shell, C, C++**. AST çağrı incelemesi Python ile sınırlıdır.
 
@@ -88,7 +88,7 @@ python demo.py ornek_kodlar/marshal_yukle.rb
 python demo.py ornek_kodlar/xxe_xml.cs
 python demo.py ornek_kodlar/kabuk_enjekte.sh
 
-# Birim testleri (54/54), 6 adımlı sıfır veri sızıntısı (%0.0), val80 doğrulaması ve 120 örneklik ana rapor
+# Birim testleri (54/54), set-bazlı veri sızıntısı denetimi, val80 karşılaştırması ve 120 örneklik rapor
 python -m unittest -v test_agent.py
 python sizinti_kontrol.py
 python dogrulama/val_dogrula.py
@@ -100,27 +100,27 @@ python rapor.py test_coder7b
 
 ---
 
-## 4. Veri Seti, Deneyim-Tekrarlı QLoRA (`FT-v4`) ve Sıfır Veri Sızıntısı (`%0.0`)
+## 4. Veri Seti, Deneyim-Tekrarlı QLoRA (`FT-v4`) ve Veri Sızıntısı Denetimi
 
 - **Aktif Hibrit RAG Bilgi Tabanı (`vulndb/`) vs Çekirdek Bölme (`veri_cokdilli.json`):** `veri_cokdilli.json` içindeki başlangıç çekirdek `kb` bölmesi **`1.062` kayıt** (`vulndb_v1`) içerir; sistemin çalışma anında aktif olarak yüklediği genişletilmiş hibrit RAG vektör deposu **`vulndb/`** ise **`10.385` temiz çiftli (zafiyet + yama) vektör** barındırır (23 CWE sınıfı, 10 dil; gürültülü commit-bazlı `BigVul`/`DiverseVul` hariç; `qwen3-emb-06b` + `Rich-BM25`; `chroma.sqlite3` `81.26 MB < 100 MB`).
 - **İki Aşamalı Temiz QLoRA (`kod-analiz-ft`, genel `Qwen/Qwen2.5-7B-Instruct`):**
   - *Aşama 1 (`FT-v1`):* `3.216` çok dilli örnek (`r=16`, `40.3M` parametre; `val_loss: 1.1358 → 0.1217`).
   - *Aşama 2 (`FT-v4`, Deneyim-Tekrarlı + MITRE CWE Hakemi):* `FT-v1` üzerinden `1.946` dengeli örnekle (`750` `v1` benchmark + güvenli tekrar + `676` kısa/orta gerçek CVE fonksiyonu + `520` resmi `1000.csv` tanımlı Karşılaştırmalı MITRE CWE Hakemi; `6.94 GB` VRAM, sıfır RAM taşması; `val_hdr: 0.9700 → 0.0854`).
 - **Set-Bazlı Veri Sızıntısı Doğrulaması (`python sizinti_kontrol.py` + yerel QLoRA eğitim denetimi):**
-  - `test` (`n=76`, ana kıyaslama): `vulndb/` (`10.385`) ile Maks Jaccard **`0.462`**, `FT-v1` (`3.216`) ile **`0.545`**, `FT-v4` (`1.946`) ile **`0.330`**, çekirdek `kb` (`1.062`) ile **`0.545`** — tümünde **`0` CVE, `0` MD5, `0/76` eşik üstü (`< 0.55`)**.
-  - `ornek_kodlar/` (`n=12`): `vulndb/` ile Maks Jaccard **`0.370`**, `FT-v1` ile **`0.389`**, `FT-v4` ile **`0.239`** — **`0` MD5, `0/12` eşik üstü (`< 0.55`)**.
-  - `kor_test_32.json` (`n=32`): aktif `vulndb/` ile Maks Jaccard **`0.467`** ve `FT-v4` ile **`0.316`** (`0/32` eşik üstü); `FT-v1` ile kısa şablon benzerliği gösteren 3 el-yazımı kalıp (`VULN-16` `0.722`, `SAFE-11` `0.615`, `SAFE-13` `0.575`) hariç tutulduğunda kalan **29 temiz örnekte de sonuç `%100.0` (`29/29`, `14/14` güvenli)** olarak korunmaktadır.
-  - `dogrulama/val_v3_clean.jsonl` (`n=220`, ara doğrulama): `test` ile `0` CVE / `0` MD5 / `0` Jaccard ≥ 0.55 (`Maks 0.429`); `vulndb/` ile `0` CVE / `0` VulnMD5 bulunmakla birlikte çapraz-kaynak yakın kopyalar (`43/220` Jaccard ≥ 0.55) ve `val80` içinde önceki QLoRA eğitimlerinden ortak kayıtlar (`30/80`) yer alır. Bu kayıtlar ayıklandığında kalan tam-temiz **`n=50`** alt-kümede de sürüm sıralaması değişmemekte, **`FT-v4` (`%50.0 Top-1 / %72.0 Top-3`)** yine `FT-v1` (`%44.0 / %64.0`) ve `FT-v5`'i (`%46.0 / %72.0`) geçmektedir.
+  - `test` (`n=76`, donmuş ana test kümesi): **0 CVE, 0 MD5, maks. Jaccard `0.545` (eşik `0.55` altında)** — `vulndb/` (`10.385`) ile maks. Jaccard **`0.462`**, `FT-v1` (`3.216`) ile **`0.545`**, `FT-v4` (`1.946`) ile **`0.330`**, çekirdek `kb` (`1.062`) ile **`0.545`** (`0/76` eşik üstü).
+  - `ornek_kodlar/` (`n=12`): `vulndb/` ile maks. Jaccard **`0.370`**, `FT-v1` ile **`0.389`**, `FT-v4` ile **`0.239`** — **`0` MD5, `0/12` eşik üstü (`< 0.55`)**.
+  - `kor_test_32.json` (`n=32`): aktif `vulndb/` ile maks. Jaccard **`0.467`** ve `FT-v4` ile **`0.316`** (`0/32` eşik üstü); `FT-v1` ile kısa şablon benzerliği gösteren 3 el-yazımı kalıp (`VULN-16` `0.722`, `SAFE-11` `0.615`, `SAFE-13` `0.575`) hariç tutulduğunda kalan **29 temiz örnekte de sonuç `%100.0` (`29/29`, `14/14` güvenli)** olarak korunmaktadır.
+  - `dogrulama/val_v3_clean.jsonl` (`n=220`, ara doğrulama): `test` ile `0` CVE / `0` MD5 / `0` Jaccard ≥ 0.55 (`maks. 0.429`); buna karşılık aktif `vulndb/` ile **`43/220` kayıt (`Jaccard ≥ 0.55`)** ve `val80` (`n=80`) alt kümesinde önceki QLoRA eğitim aşamalarıyla **`37/80` kayıt** çakışmaktadır. Bu nedenle `val80` sızıntısız (held-out) bir doğrulama kümesi olarak kullanılmaz.
 
 ---
 
-## 5. Değerlendirme Sonuçları (`%0.0` Veri Sızıntısı)
+## 5. Değerlendirme Sonuçları
 
 ### A. Donmuş 23-CWE Ana Kıyaslaması (`n=76`) ve 120 Örneklik Birleşik Özet (`python toplu_test.py rapor`)
 
-Birincil karşılaştırmalı değerlendirme, `%0.0` sızıntılı **76 örneklik donmuş 23-CWE testi** (`test`: **%75.0 Top-1 / %86.8 Top-3 / %88.2 Aile-3**) üzerinden yapılır; 11 dilli dengeli kör test (`kor_test_32.json`, temiz `29/29 = %100.0`) ve canlı demo dosyaları (`ornek_kodlar/`, `12/12 = %100.0`) ile birlikte 120 örneklik birleşik özet aşağıda verilmiştir:
+Birincil karşılaştırmalı değerlendirme **76 örneklik donmuş 23-CWE testi** (*0 CVE, 0 MD5, maks. Jaccard `0.545 < 0.55`*; **%75.0 Top-1 / %86.8 Top-3 / %88.2 Aile-3**) üzerinden yapılır; 11 dilli dengeli kör test (`kor_test_32.json`, temiz `29/29 = %100.0`) ve canlı demo dosyaları (`ornek_kodlar/`, `12/12 = %100.0`) ile birlikte 120 örneklik birleşik özet aşağıda verilmiştir:
 
-| Test Grubu (`%0.0` Sızıntı) | `n` | Güvenli/Zafiyet Ayrımı | Top-1 | Top-3 | Aile-1 | Aile-3 |
+| Test Grubu | `n` | Güvenli/Zafiyet Ayrımı | Top-1 | Top-3 | Aile-1 | Aile-3 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | 1. Donmuş 23-CWE Testi (`test`, gerçek CVE + 4 benchmark) | 76 | **%100.0** (`76/76`) | %75.0 | **%86.8** | %78.9 | **%88.2** |
 | 2. 11-Dilli Güvenli/Zafiyetli Kör Test (`kor_test_32.json`) | 32 | **%100.0** (`32/32`) | **%100.0** | **%100.0** | **%100.0** | **%100.0** |
@@ -131,11 +131,11 @@ Birincil karşılaştırmalı değerlendirme, `%0.0` sızıntılı **76 örnekli
 - **Güven Kademesi Dağılımı (`n=120`):** Python AST doğrulamalı `bulgu` (`B*`): **`3`** (`2` `kor_test_32`, `1` `ornek_12`, `0` `test`), satır alıntılı `aday_ajan`: **`60`** (`43` `test`, `10` `kor_test_32`, `7` `ornek_12`), tek-turlu yedek `aday_yedek`: **`39`** (`33` `test`, `4` `kor_test_32`, `2` `ornek_12`), `bulgu_yok`: **`18`**, `kanit_yetersiz`: **`0`**.
 - **Ölçülen Hakem ve Hat Süreleri (`n=120`):** MITRE CWE Hakemi `49 / 120` (`%40.8`) örnekte devreye girmiş ve ortalama **`2.18 sn`** (`min 1.73 sn`, `max 2.44 sn`) sürmüştür (`test`: `43/76`, ort. `2.17 sn`, toplam ajan hattı ort. `15.92 sn/kod`; `kor_test_32`: `8.24 sn/kod`; `ornek_12`: `11.47 sn/kod`).
 - **Otomatik Yazılım ve Güvenlik Birim Testleri (`test_agent.py`):** **`54 / 54` geçti (`< 1 sn`)** — fail-closed `_sonlandir`, dar CORS / `127.0.0.1` dinleme, `CWE-22` sınır kontrolü (`CWE-287`/`863` reddi) ve yapılandırılmış `sonuc` doğrulaması dâhil.
-- **Ara Sürüm Doğrulaması (`python dogrulama/val_dogrula.py`, `val80`, `n=80`):** 4-sinyalli RRF'de `FT-v1` `%55.0 / %72.5`, **`FT-v4` `%63.7 / %78.8` (`%80.0` Aile-3)**, `FT-v5` `%61.3 / %80.0`. `vulndb/` ve QLoRA eğitimleriyle örtüşen kayıtlar ayıklandığında kalan tam-temiz **`n=50`** alt-kümede de sıralama korunur: `FT-v1` `%44.0 / %64.0` → **`FT-v4` `%50.0 (+6.0) / %72.0 (+8.0)`** → `FT-v5` `%46.0 / %72.0` — bu da model performansının tek başına FT ezberine değil, hibrit RAG + MITRE Hakem + ajan mimarisinin birlikte katkısına dayandığını gösterir (`test` üzerinde `%75.0 / %86.8`).
+- **Ara Sürüm Karşılaştırması (`python dogrulama/val_dogrula.py`, `val80`, `n=80`):** 4-sinyalli RRF'de `FT-v1` `%55.0 / %72.5`, **`FT-v4` `%63.7 / %78.8` (`%80.0` Aile-3)**, `FT-v5` `%61.3 / %80.0` *(not: `val_v3_clean` ile `vulndb/` arasında `43/220` Jaccard ≥ 0.55 ve `val80` içinde `37/80` eğitim çakışması bulunduğundan `val80` yalnızca geliştirme içi ara kontrol kaydıdır; ana değerlendirme donmuş `test` kümesidir)*.
 
-### B. Donmuş 23-CWE Testi (`test`, `n=76`) — Taban (`qwen2.5:7b`) vs Teslim (`FT-v4` + `vulndb/` `10.385`)
+### B. Donmuş 23-CWE Testi (`test`, `n=76`; 0 CVE, 0 MD5, maks. Jaccard 0.545 < 0.55) — Taban (`qwen2.5:7b`) vs Teslim (`FT-v4` + `vulndb/` `10.385`)
 
-| Yöntem (`test`, `n=76`, 23 CWE, `%0.0` Sızıntı) | Top-1 (23 CWE) | Top-3 (23 CWE) | Top-1 Aile | Top-3 Aile |
+| Yöntem (`test`, `n=76`, 23 CWE) | Top-1 (23 CWE) | Top-3 (23 CWE) | Top-1 Aile | Top-3 Aile |
 | :--- | :---: | :---: | :---: | :---: |
 | 1. En sık 3 CWE (Taban) | %5.3 | %15.8 | %5.3 | %15.8 |
 | 2a. Sadece LLM — Taban `qwen2.5:7b` (RAG yok) | %31.6 | %35.5 | %38.2 | %42.1 |
@@ -156,12 +156,23 @@ Birincil karşılaştırmalı değerlendirme, `%0.0` sızıntılı **76 örnekli
 
 ---
 
-## 6. Dosya Özeti
+## 6. Bilinen Sınırlamalar
+
+- **Model seçimi ve `val80` çakışması (D1):** Geliştirme sırasında model sürümleri (`FT-v1`..`FT-v5`) 76 örneklik `test` kümesinde de gözlemlenmiştir; ayrıca `dogrulama/val_v3_clean.jsonl` (`n=220`) aktif `vulndb/` ile `43/220` kayıt (`Jaccard ≥ 0.55`) ve `val80` (`n=80`) önceki QLoRA eğitim verileriyle `37/80` kayıt paylaştığından bağımsız bir held-out seçim kümesi değildir.
+- **Ajan-sınıflandırıcı bağımlılığı (D4):** Tek-turlu ön sınıflandırma çıktısı (`on_siniflandirma`) ajan döngüsüne bağlam olarak verilir; ajan kararları birinci aşamadan istatistiksel olarak bağımsız değildir.
+- **`CWE-200` aşırı etiketlemesi (D5):** `CWE-200`, donmuş `test` (`n=76`) kümesinde `40/76` tahmin listesinde (`37` kez 2–3. sırada) ve el-yazımı/demo zafiyetli örneklerin `21/26`'sında yer alarak Top-3 doğruluğunu `+2.6` puan yükseltir (Top-1 metriği etkilenmez).
+- **Küçük güvenli örnek kümesi (D6):** Güvenli kod özgüllüğü `n=18` örnekle ölçülmüştür (`0/18` yanlış alarm; %95 tek taraflı Clopper-Pearson üst sınırı `%15.3`, iki taraflı Wilson %95 güven aralığı `[%0.0, %17.6]`).
+- **Yalnızca Python için AST doğrulaması ve aday kademeleri (D11):** Deterministik AST bulgu doğrulaması (`bulgu`, `B*`) yalnızca Python (`subprocess(..., shell=True)` ve `eval`) için mevcuttur; donmuş `test` (`n=76`) kümesindeki tüm tespitler insan incelemesi gerektiren aday kademesindedir (`43` `aday_ajan`, `33` `aday_yedek`, `0` AST `bulgu`).
+- **Dil dengesizliği ve çok-kiracılı erişim (D9, D10):** `vulndb/` kamusal CVE/CWE kayıtlarını içerir, kullanıcı/kiracı bazlı erişim filtresi (ACL) barındırmaz ve dil dağılımı dengesizdir (aktif `vulndb/` C `%33.6`, PHP `%23.1`, Python `%14.8` ağırlıklı; çekirdek `kb` `%46.7` Python).
+
+---
+
+## 7. Dosya Özeti
 
 - `HOW_TO_IMPLEMENT.md` & `rag.zip` : Ollama / Ubuntu WSL adım adım RAG embedding, kurulum, örnek çalıştırma rehberi ve taşınabilir teslim paketi
 - `LICENSE` : MIT Lisansı
 - `ortak.py` : 23-sınıf CWE eşlemesi, yerel model seçimi (`kod-analiz-ft`, `qwen3-emb-06b`), 11-dil tespiti ve yorum temizleyici
-- `veri_hazirla.py` & `sizinti_kontrol.py` : Sızıntısız veri hazırlama ve `test` (`76`), `kor_test_32` (`32`), `ornek_kodlar` (`12`) + `val_v3_clean` (`220`) için set-bazlı sızıntı doğrulaması
+- `veri_hazirla.py` & `sizinti_kontrol.py` : Veri hazırlama ve `test` (`76`), `kor_test_32` (`32`), `ornek_kodlar` (`12`) + `val_v3_clean` (`220`) için set-bazlı sızıntı doğrulaması
 - `rag_motoru.py` : `qwen3-emb-06b` (`np.dot`) + `Rich-BM25` hibrit araması (`hybrid_w=0.30`, `knn_k=13`, `prior_pow=0.45`), MITRE CWE Hakemi promptu ve LLM kod analizi
 - `agent.py` & `agent_araclari.py` : Salt okunur araç döngüsü, fail-closed `_sonlandir`, Python AST `B1` doğrulaması, 4-sinyalli Condorcet RRF (`2.2/0.9/1.7/1.2`) + MITRE CWE Hakemi ve yapılandırılmış `sonuc` çıktısı
 - `rag_servis.py`, `openwebui_kb/`, `Modelfile`, `Modelfile.ft`, `Modelfile.qwen3emb` : Open WebUI (Seçenek A loopback/CORS kısıtlı Flask & Seçenek B Knowledge) ve çevrimdışı Ollama teslim dosyaları
@@ -171,6 +182,6 @@ Birincil karşılaştırmalı değerlendirme, `%0.0` sızıntılı **76 örnekli
 
 ---
 
-## 7. Lisans
+## 8. Lisans
 
 Bu proje **[MIT Lisansı](LICENSE)** ile lisanslanmıştır. Telif Hakkı © 2026 **Nisanur Çelebi**, **Umida Salyyeva**, **Zülal Güneş**.
