@@ -54,9 +54,17 @@ Teslimde `ollama list` ile `kod-analiz-ft` ve `qwen3-emb-06b` modellerinin yerel
 
 ---
 
-## 2. Open WebUI + Ollama Bağlantısı (İki Teslim Seçeneği)
+## 2. Web Arayüzü ve Open WebUI + Ollama Seçenekleri
 
-### Seçenek A: Flask üzerinden yerel ajan, hibrit RAG ve MITRE CWE Hakemi (Teslim yolu)
+### Seçenek A (Önerilen): Bağımsız Yerel Web Arayüzü (`arayuz_servis.py`)
+Docker veya harici bir arayüze gerek kalmadan doğrudan tarayıcıda çalışan yerleşik Flask + HTML/CSS/JS arayüzüdür (12 hazır örnek kod seçici, dosya yükleme, `Analiz Özeti` tablosu, kanıt satırı işaretlemesi, `Fixed Code` tek tıkla yeniden doğrulama, getirilen `vulndb/` yama inceleyici, Markdown/JSON dışa aktarma ve yerel SQLite tarama geçmişi):
+
+```bash
+python arayuz_servis.py
+# Tarayıcıdan açın: http://127.0.0.1:8500
+```
+
+### Seçenek B: OpenAI-Uyumlu Flask Servisi ile Open WebUI Bağlantısı (`rag_servis.py`)
 
 Her kod analizinde `qwen3-emb-06b` + saf Python/NumPy **kod-farkındalıklı `Rich-BM25`** (camelCase/snake_case alt-belirteçleri + API çağrı bigramları) hibrit skorlaması (`0.70 × np.dot + 0.30 × Rich-BM25`, `knn_k=13`, `prior_pow=0.45`) kullanılarak **`vulndb/` içindeki 10.385 temiz kayıttan** en yakın örnekler ilk model turuna verilir. RAG+LLM, NoRAG ve hibrit RAG kNN sinyalleri ilk sırada çelişirse aynı `kod-analiz-ft` modeli resmi MITRE `1000.csv` tanımlarıyla **Karşılaştırmalı CWE Hakemi** olarak devreye girer ve 4 sinyal Condorcet ağırlıklı RRF (`2.2 / 0.9 / 1.7 / 1.2`) ile birleştirilir. Ajan; `kod_oku`, `sembol_ara`, Python AST `cagrilari_incele` ve `rag_ornek_ara` araçlarını seçerek satır kanıtlı rapor üretir.
 
@@ -64,7 +72,7 @@ Her kod analizinde `qwen3-emb-06b` + saf Python/NumPy **kod-farkındalıklı `Ri
 2. **Open WebUI -> Admin Panel -> Settings -> Connections -> OpenAI API -> `+`** ekranına yerel host için `http://127.0.0.1:8000/v1` (Docker için `RAG_HOST=0.0.0.0` ile `http://host.docker.internal:8000/v1` veya Linux'ta `http://172.17.0.1:8000/v1`) ve aynı `RAG_API_KEY` değerini girin.
 3. Sohbet ekranından **`kod-analiz-rag`** modelini seçin.
 
-### Seçenek B: Doğrudan Open WebUI Knowledge ile tek çağrılı RAG karşılaştırması
+### Seçenek C: Doğrudan Open WebUI Knowledge ile tek çağrılı RAG karşılaştırması
 1. `ollama create kod-analiz -f Modelfile` (`FROM kod-analiz-ft`) komutunu çalıştırın.
 2. **Settings -> Documents** altında Embedding Engine = **Ollama**, model = **`qwen3-emb-06b`** (`Top K = 3`) seçin.
 3. **Workspace -> Knowledge** altında **`openwebui_kb/`** klasöründeki 16 adet kategori `.md` dosyasını yükleyip `kod-analiz` modeline bağlayın.
@@ -175,7 +183,8 @@ Birincil karşılaştırmalı değerlendirme **76 örneklik donmuş 23-CWE testi
 - `veri_hazirla.py` & `sizinti_kontrol.py` : Veri hazırlama ve `test` (`76`), `kor_test_32` (`32`), `ornek_kodlar` (`12`) + `val_v3_clean` (`220`) için set-bazlı sızıntı doğrulaması
 - `rag_motoru.py` : `qwen3-emb-06b` (`np.dot`) + `Rich-BM25` hibrit araması (`hybrid_w=0.30`, `knn_k=13`, `prior_pow=0.45`), MITRE CWE Hakemi promptu ve LLM kod analizi
 - `agent.py` & `agent_araclari.py` : Salt okunur araç döngüsü, fail-closed `_sonlandir`, Python AST `B1` doğrulaması, 4-sinyalli Condorcet RRF (`2.2/0.9/1.7/1.2`) + MITRE CWE Hakemi ve yapılandırılmış `sonuc` çıktısı
-- `rag_servis.py`, `openwebui_kb/`, `Modelfile`, `Modelfile.ft`, `Modelfile.qwen3emb` : Open WebUI (Seçenek A loopback/CORS kısıtlı Flask & Seçenek B Knowledge) ve çevrimdışı Ollama teslim dosyaları
+- `arayuz_servis.py` & `templates/index.html` : Bağımsız yerel web arayüzü (`127.0.0.1:8500`, örnek/dosya yükleyici, satır kanıtı vurgulama, `Analiz Özeti`, yama yeniden tarama, Markdown/JSON indirme ve SQLite geçmişi)
+- `rag_servis.py`, `openwebui_kb/`, `Modelfile`, `Modelfile.ft`, `Modelfile.qwen3emb` : Open WebUI (OpenAI-uyumlu loopback/CORS kısıtlı Flask API & Knowledge) ve çevrimdışı Ollama teslim dosyaları
 - `dogrulama/` (`val_v3_clean.jsonl`, `val80_*.json`, `val_dogrula.py`) : Tekrarlanabilir ara doğrulama ve sürüm seçimi kanıtları
 - `ornek_kodlar/` (`12` dosya), `kor_test_32.json` (`32` kör örnek), `toplu_test.py` : 11 dilli `120` örneklik birleşik değerlendirme ve canlı demo paketi
 - `demo.py` / `degerlendir.py` / `degerlendir_ajan.py` / `rapor.py` / `test_agent.py` (`54` birim testi) : CLI deneme, kıyaslama ve doğrulama betikleri

@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KodAnaliz — Grup 8</title>
+<style>
+  :root {
+    --bg-sidebar: #0d0d0d;
+    --bg-main: #171717;
+    --surface: #212121;
+    --surface-2: #2a2a2a;
+    --surface-code: #141414;
+    --border: #2f2f2f;
+    --border-subtle: #262626;
+    --text: #ececec;
+    --muted: #9b9b9b;
+    --subtle: #6e6e6e;
+    --safe: #10b981;
+    --safe-bg: rgba(16, 185, 129, 0.12);
+    --safe-border: rgba(16, 185, 129, 0.32);
+    --danger: #f87171;
+    --danger-bg: rgba(239, 68, 68, 0.13);
+    --danger-border: rgba(239, 68, 68, 0.34);
+    --warn: #fbbf24;
+    --warn-bg: rgba(245, 158, 11, 0.13);
+    --warn-border: rgba(245, 158, 11, 0.34);
+    --mono: "Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg-main);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* Open WebUI Style Left Sidebar */
+  .sidebar {
+    width: 264px;
+    min-width: 264px;
+    background: var(--bg-sidebar);
+    border-right: 1px solid #1f1f1f;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    padding: 12px 10px;
+  }
+
+  .new-scan-btn {
+    width: 100%;
+    background: transparent;
+    border: 1px solid #262626;
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .new-scan-btn:hover {
+    background: #1c1c1c;
+  }
+  .new-scan-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-weight: 600;
+  }
+  .app-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: #242424;
+    border: 1px solid #363636;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .sidebar-section-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--subtle);
+    padding: 16px 10px 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .history-list {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-right: 2px;
+  }
+  .history-item {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: #cfcfcf;
+    padding: 8px 10px;
+    border-radius: 9px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    transition: background 0.12s ease;
+  }
+  .history-item:hover {
+    background: #1a1a1a;
+    color: #fff;
+  }
+  .history-item.active {
+    background: #212121;
+    color: #fff;
+  }
+  .hist-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+  }
+  .hist-tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: #1c1c1c;
+    border: 1px solid #2e2e2e;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .hist-tag.safe { color: var(--safe); border-color: rgba(16, 185, 129, 0.3); }
+  .hist-tag.vuln { color: var(--danger); border-color: rgba(248, 113, 113, 0.3); }
+
+  .sidebar-bottom {
+    border-top: 1px solid #1f1f1f;
+    padding-top: 10px;
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .side-link {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    padding: 8px 10px;
+    border-radius: 9px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+  .side-link:hover, .side-link.active {
+    background: #1c1c1c;
+    color: var(--text);
+  }
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--safe);
+    display: inline-block;
+    margin-right: 7px;
+  }
+  .group-caption {
+    padding: 6px 10px 2px;
+    font-size: 11.5px;
+    color: var(--subtle);
+  }
+
+  /* Main Content Area */
+  .main-wrap {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Top Bar (Open WebUI Model Selector Style) */
+  .topbar {
+    height: 54px;
+    padding: 0 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border-subtle);
+    position: sticky;
+    top: 0;
+    background: rgba(23, 23, 23, 0.88);
+    backdrop-filter: blur(10px);
+    z-index: 10;
+  }
+  .model-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .model-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .model-sub {
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .content {
+    width: 100%;
+    max-width: 940px;
+    margin: 0 auto;
+    padding: 24px 22px 56px;
+  }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Buttons & Inputs */
+  .btn {
+    background: var(--surface-2);
+    border: 1px solid #383838;
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.14s ease, border-color 0.14s ease;
+  }
+  .btn:hover {
+    background: #333333;
+    border-color: #484848;
+  }
+  .btn-run {
+    background: #ececec;
+    border: 1px solid #ececec;
+    color: #111111;
+    padding: 7px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: opacity 0.15s ease, background 0.15s ease;
+  }
+  .btn-run:hover { background: #ffffff; }
+  .btn-run:disabled { opacity: 0.55; cursor: wait; }
+
+  select, input[type="text"] {
+    background: #1a1a1a;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 10px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-family: var(--sans);
+    outline: none;
+  }
+  select:focus, input[type="text"]:focus {
+    border-color: #525252;
+  }
+
+  /* Open WebUI Style Composer Box */
+  .composer-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 22px;
+  }
+  .composer-top {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .editor-area {
+    display: flex;
+    height: 275px;
+    background: var(--surface-code);
+  }
+  .gutter {
+    width: 44px;
+    padding: 12px 8px 12px 0;
+    text-align: right;
+    color: #5c5c5c;
+    background: #111111;
+    border-right: 1px solid #222222;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.58;
+    user-select: none;
+    overflow: hidden;
+    white-space: pre;
+  }
+  #codeInput {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    padding: 12px 14px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.58;
+    resize: none;
+    outline: none;
+    white-space: pre;
+    overflow: auto;
+  }
+  .composer-bottom {
+    padding: 10px 14px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .status-line {
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  /* Result Cards */
+  #resultSection { display: none; }
+  #resultSection.visible { display: block; }
+
+  .verdict-card {
+    padding: 14px 18px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .verdict-card.safe {
+    background: var(--safe-bg);
+    border-color: var(--safe-border);
+  }
+  .verdict-card.critical, .verdict-card.high {
+    background: var(--danger-bg);
+    border-color: var(--danger-border);
+  }
+  .verdict-card.medium {
+    background: var(--warn-bg);
+    border-color: var(--warn-border);
+  }
+  .verdict-title {
+    font-size: 15.5px;
+    font-weight: 650;
+    color: #fff;
+  }
+  .verdict-card.safe .verdict-title { color: #6ee7b7; }
+  .verdict-card.critical .verdict-title,
+  .verdict-card.high .verdict-title { color: #fca5a5; }
+  .verdict-meta {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .panel-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .panel-head {
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .panel-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  /* Summary KV Table */
+  table.kv-table, table.list-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+  table.kv-table th {
+    width: 165px;
+    text-align: left;
+    padding: 10px 16px;
+    color: var(--muted);
+    font-weight: 500;
+    border-bottom: 1px solid var(--border-subtle);
+    vertical-align: top;
+  }
+  table.kv-table td {
+    padding: 10px 16px;
+    color: var(--text);
+    border-bottom: 1px solid var(--border-subtle);
+    vertical-align: top;
+  }
+  table.kv-table tr:last-child th,
+  table.kv-table tr:last-child td { border-bottom: none; }
+
+  table.list-table th {
+    text-align: left;
+    padding: 10px 14px;
+    color: var(--muted);
+    font-weight: 500;
+    font-size: 12px;
+    border-bottom: 1px solid var(--border);
+    background: #1c1c1c;
+  }
+  table.list-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border-subtle);
+    vertical-align: middle;
+  }
+  table.list-table tr:last-child td { border-bottom: none; }
+
+  /* Source Code Evidence Viewer */
+  .code-view {
+    background: var(--surface-code);
+    font-family: var(--mono);
+    font-size: 12.5px;
+    overflow-x: auto;
+    max-height: 320px;
+    padding: 6px 0;
+  }
+  .code-line {
+    display: flex;
+    align-items: center;
+    padding: 2px 14px 2px 0;
+    min-width: max-content;
+    border-left: 3px solid transparent;
+  }
+  .code-line.flagged {
+    background: rgba(239, 68, 68, 0.14);
+    border-left-color: var(--danger);
+  }
+  .code-num {
+    width: 44px;
+    min-width: 44px;
+    text-align: right;
+    padding-right: 12px;
+    color: #5c5c5c;
+    user-select: none;
+  }
+  .code-line.flagged .code-num {
+    color: #fca5a5;
+    font-weight: 700;
+  }
+  .code-content {
+    white-space: pre;
+    flex: 1;
+    color: #e5e5e5;
+  }
+  .line-tag {
+    margin-left: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #fca5a5;
+    background: rgba(239, 68, 68, 0.2);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    padding: 1px 7px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+
+  pre.clean-pre {
+    background: var(--surface-code);
+    padding: 13px 16px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.58;
+    color: #e5e5e5;
+    overflow-x: auto;
+    white-space: pre;
+  }
+
+  .ref-code-row { display: none; background: #181818; }
+  .ref-code-row.open { display: table-row; }
+  .ref-pre {
+    font-family: var(--mono);
+    font-size: 12px;
+    background: #121212;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 11px 13px;
+    white-space: pre-wrap;
+    color: #d4d4d4;
+    max-height: 210px;
+    overflow: auto;
+  }
+
+  code {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    background: #181818;
+    border: 1px solid #303030;
+    color: #e2e2e2;
+    padding: 1px 6px;
+    border-radius: 6px;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .badge.safe { background: var(--safe-bg); color: #6ee7b7; border: 1px solid var(--safe-border); }
+  .badge.danger { background: var(--danger-bg); color: #fca5a5; border: 1px solid var(--danger-border); }
+
+  details.panel-box summary {
+    cursor: pointer;
+    padding: 11px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    list-style: none;
+  }
+  details.panel-box summary:hover { color: var(--text); }
+</style>
+</head>
+<body>
+
+  <!-- Left Sidebar (Open WebUI Style) -->
+  <aside class="sidebar">
+    <button class="new-scan-btn" type="button" onclick="startFreshScan()">
+      <span class="new-scan-left">
+        <span class="app-dot">K</span>
+        <span>Yeni Kod Analizi</span>
+      </span>
+      <span style="color:var(--muted);font-size:16px;">+</span>
+    </button>
+
+    <div class="sidebar-section-label">
+      <span>Analiz Geçmişi</span>
+      <span id="historyCount" style="font-family:var(--mono);font-size:11px;">0</span>
+    </div>
+
+    <div class="history-list" id="sidebarHistory"></div>
+
+    <div class="sidebar-bottom">
+      <button class="side-link" id="statusNavBtn" type="button" onclick="switchView('statusView')">
+        <span><span class="status-dot"></span>Sistem Durumu</span>
+      </button>
+      <a class="side-link" href="http://127.0.0.1:3000" target="_blank" rel="noopener">
+        <span>Open WebUI (:3000)</span>
+        <span>↗</span>
+      </a>
+      <div class="group-caption">Grup 8 · Yerel Çevrimdışı Mod</div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="model-header">
+        <span class="model-name">kod-analiz-ft</span>
+        <span class="model-sub" id="topVectorBadge">vulndb · 10.385 kayıt</span>
+      </div>
+      <div class="top-actions" id="exportActions" style="display:none;">
+        <button class="btn" type="button" onclick="exportMarkdown()">Markdown İndir</button>
+        <button class="btn" type="button" onclick="exportJson()">JSON İndir</button>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <!-- ANALIZ GORUNUMU -->
+      <section id="scanView" class="view active">
+        <div class="composer-card">
+          <div class="composer-top">
+            <div class="toolbar">
+              <select id="sampleSelect" onchange="onSampleChange(this.value)">
+                <option value="">Örnek kod seçin...</option>
+              </select>
+              <input type="text" id="fileNameInput" placeholder="Dosya adı" value="komut_calistirma.py" style="width:175px;">
+              <select id="langSelect">
+                <option value="auto">Dil: Otomatik</option>
+                <option value="Python">Python</option>
+                <option value="PHP">PHP</option>
+                <option value="JavaScript">JavaScript</option>
+                <option value="TypeScript">TypeScript</option>
+                <option value="C">C</option>
+                <option value="C++">C++</option>
+                <option value="Java">Java</option>
+                <option value="Go">Go</option>
+                <option value="Ruby">Ruby</option>
+                <option value="C#">C#</option>
+                <option value="Shell">Shell</option>
+              </select>
+            </div>
+            <div class="toolbar">
+              <input type="file" id="filePicker" accept=".py,.php,.js,.jsx,.ts,.tsx,.c,.cpp,.cc,.h,.hpp,.java,.go,.rb,.cs,.sh" style="display:none" onchange="handleFileUpload(event)">
+              <button class="btn" type="button" onclick="copyEditorCode(this)">Kodu Kopyala</button>
+              <button class="btn" type="button" onclick="document.getElementById('filePicker').click()">Dosya Yükle</button>
+              <button class="btn" type="button" onclick="clearEditor()">Temizle</button>
+            </div>
+          </div>
+
+          <div class="editor-area">
+            <div class="gutter" id="lineGutter">1</div>
+            <textarea id="codeInput" spellcheck="false" placeholder="İncelenecek kaynak kodunu buraya yapıştırın veya üstten örnek seçin..."></textarea>
+          </div>
+
+          <div class="composer-bottom">
+            <span class="status-line" id="statusText">Hazır</span>
+            <button class="btn-run" id="runBtn" type="button" onclick="runScan()">
+              <span id="runBtnLabel">Analiz Et</span>
+              <span>↑</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- SONUC ALANI -->
+        <div id="resultSection">
+          <div class="verdict-card" id="verdictCard">
+            <div>
+              <div class="verdict-title" id="verdictTitle">—</div>
+              <div class="verdict-meta" id="verdictMeta">—</div>
+            </div>
+          </div>
+
+          <!-- Analiz Ozeti -->
+          <div class="panel-box">
+            <div class="panel-head">
+              <span class="panel-title">Analiz Özeti</span>
+            </div>
+            <table class="kv-table" id="summaryTable"></table>
+          </div>
+
+          <!-- Incelenen Kod -->
+          <div class="panel-box">
+            <div class="panel-head">
+              <span class="panel-title">İncelenen Kod</span>
+              <span class="status-line" id="flaggedNote"></span>
+            </div>
+            <div class="code-view" id="codeViewer"></div>
+          </div>
+
+          <!-- Onerilen Duzeltme -->
+          <div class="panel-box" id="fixedBox" style="display:none;">
+            <div class="panel-head">
+              <span class="panel-title">Önerilen Düzeltme (Fixed Code)</span>
+              <div class="toolbar">
+                <button class="btn" type="button" onclick="copyFixedCode()">Kopyala</button>
+                <button class="btn" type="button" onclick="verifyFixedCode()">Bu Kodu Tekrar Analiz Et</button>
+              </div>
+            </div>
+            <pre class="clean-pre" id="fixedPre"></pre>
+          </div>
+
+          <!-- Benzer RAG Kayitlari -->
+          <div class="panel-box">
+            <div class="panel-head">
+              <span class="panel-title">Benzer RAG Kayıtları (vulndb)</span>
+            </div>
+            <table class="list-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Kayıt / CVE</th>
+                  <th>Dil</th>
+                  <th>CWE</th>
+                  <th>Skor</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="ragTableBody"></tbody>
+            </table>
+          </div>
+
+          <details class="panel-box">
+            <summary>Ham Rapor Metni (Markdown) ▾</summary>
+            <pre class="clean-pre" id="rawPre" style="border-top:1px solid var(--border-subtle);"></pre>
+          </details>
+        </div>
+      </section>
+
+      <!-- SISTEM DURUMU GORUNUMU -->
+      <section id="statusView" class="view">
+        <div class="panel-box">
+          <div class="panel-head">
+            <span class="panel-title">Yerel Sistem Durumu</span>
+            <div class="toolbar">
+              <button class="btn" type="button" onclick="loadStatus()">Yenile</button>
+              <button class="btn" type="button" onclick="switchView('scanView')">Analize Dön</button>
+            </div>
+          </div>
+          <table class="kv-table" id="statusTable"></table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+<script>
+  let SAMPLES = [];
+  let CURRENT_REPORT = null;
+  let ACTIVE_HISTORY_ID = null;
+  let timerId = null;
+
+  const codeInput = document.getElementById("codeInput");
+  const lineGutter = document.getElementById("lineGutter");
+
+  function updateGutter() {
+    const count = (codeInput.value || "").split("\n").length;
+    let out = "";
+    for (let i = 1; i <= count; i++) {
+      out += i + (i < count ? "\n" : "");
+    }
+    lineGutter.textContent = out;
+  }
+
+  codeInput.addEventListener("input", updateGutter);
+  codeInput.addEventListener("scroll", () => {
+    lineGutter.scrollTop = codeInput.scrollTop;
+  });
+
+  function switchView(id) {
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    document.getElementById("statusNavBtn").classList.toggle("active", id === "statusView");
+    if (id === "statusView") loadStatus();
+  }
+
+  function startFreshScan() {
+    ACTIVE_HISTORY_ID = null;
+    document.querySelectorAll(".history-item").forEach(b => b.classList.remove("active"));
+    switchView("scanView");
+    clearEditor();
+    document.getElementById("resultSection").classList.remove("visible");
+    document.getElementById("exportActions").style.display = "none";
+    document.getElementById("statusText").textContent = "Hazır";
+  }
+
+  async function loadSamples() {
+    try {
+      const r = await fetch("/api/ornekler");
+      const d = await r.json();
+      SAMPLES = d.ornekler || [];
+      const sel = document.getElementById("sampleSelect");
+      SAMPLES.forEach((s, i) => {
+        const opt = document.createElement("option");
+        opt.value = String(i);
+        opt.textContent = `${s.dosya_adi} — ${s.baslik}`;
+        sel.appendChild(opt);
+      });
+      if (SAMPLES.length > 1) {
+        sel.value = "1";
+        onSampleChange("1");
+      }
+    } catch (e) {}
+  }
+
+  function onSampleChange(val) {
+    if (val === "") return;
+    const s = SAMPLES[Number(val)];
+    if (!s) return;
+    document.getElementById("fileNameInput").value = s.dosya_adi;
+    document.getElementById("langSelect").value = s.dil;
+    codeInput.value = s.kod;
+    updateGutter();
+  }
+
+  function clearEditor() {
+    codeInput.value = "";
+    document.getElementById("sampleSelect").value = "";
+    document.getElementById("fileNameInput").value = "";
+    document.getElementById("langSelect").value = "auto";
+    updateGutter();
+    codeInput.focus();
+  }
+
+  function copyEditorCode(btn) {
+    if (!codeInput.value) return;
+    navigator.clipboard.writeText(codeInput.value);
+    const old = btn.textContent;
+    btn.textContent = "Kopyalandı ✓";
+    setTimeout(() => { btn.textContent = old; }, 1200);
+  }
+
+  function handleFileUpload(ev) {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    if (file.size > 256 * 1024) {
+      alert("Dosya boyutu 256 KB sınırını aşıyor.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      switchView("scanView");
+      document.getElementById("sampleSelect").value = "";
+      document.getElementById("fileNameInput").value = file.name;
+      document.getElementById("langSelect").value = "auto";
+      codeInput.value = String(reader.result || "");
+      updateGutter();
+    };
+    reader.readAsText(file, "UTF-8");
+    ev.target.value = "";
+  }
+
+  async function runScan() {
+    const kod = codeInput.value;
+    if (!kod || !kod.trim()) {
+      alert("Lütfen analiz edilecek kodu girin.");
+      return;
+    }
+    switchView("scanView");
+    const btn = document.getElementById("runBtn");
+    const btnLbl = document.getElementById("runBtnLabel");
+    const statusText = document.getElementById("statusText");
+    btn.disabled = true;
+    btnLbl.textContent = "İnceleniyor...";
+
+    const t0 = performance.now();
+    timerId = setInterval(() => {
+      const sn = ((performance.now() - t0) / 1000).toFixed(1);
+      statusText.textContent = `Yerel model ve RAG inceliyor... (${sn} sn)`;
+    }, 100);
+
+    try {
+      const resp = await fetch("/api/analiz", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          kod: kod,
+          dosya_adi: document.getElementById("fileNameInput").value,
+          dil: document.getElementById("langSelect").value
+        })
+      });
+      const data = await resp.json();
+      if (!resp.ok || data.hata) {
+        alert(data.hata || "Analiz sırasında hata oluştu.");
+        statusText.textContent = "Hata oluştu";
+        return;
+      }
+      ACTIVE_HISTORY_ID = data.id || null;
+      statusText.textContent = `Tamamlandı (${data.sure_sn} sn)`;
+      renderReport(data);
+      await loadSidebarHistory();
+      document.getElementById("resultSection").scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch (e) {
+      alert("Sunucuya bağlanılamadı: " + e);
+      statusText.textContent = "Bağlantı hatası";
+    } finally {
+      clearInterval(timerId);
+      btn.disabled = false;
+      btnLbl.textContent = "Analiz Et";
+    }
+  }
+
+  function renderReport(r) {
+    CURRENT_REPORT = r;
+    document.getElementById("resultSection").classList.add("visible");
+    document.getElementById("exportActions").style.display = "flex";
+
+    const vCard = document.getElementById("verdictCard");
+    vCard.className = "verdict-card " + r.seviye;
+
+    if (r.durum === "bulgu_yok") {
+      document.getElementById("verdictTitle").textContent = "Güvenli — Açık Tespit Edilmedi";
+    } else if (r.birincil_cwe) {
+      document.getElementById("verdictTitle").textContent =
+        `Açık Tespit Edildi: ${r.birincil_cwe}${r.birincil_cwe_adi ? " (" + r.birincil_cwe_adi + ")" : ""}`;
+    } else {
+      document.getElementById("verdictTitle").textContent = r.durum_etiket;
+    }
+    document.getElementById("verdictMeta").textContent =
+      `${r.dosya_adi} · Dil: ${r.dil} · Süre: ${r.sure_sn} sn · ${r.tarih}`;
+
+    // Analiz Ozeti rows
+    const rows = [];
+    rows.push(["Sonuç", r.durum_alt_etiket]);
+    if (r.birincil_cwe) {
+      let cweHtml = `<strong>${esc(r.birincil_cwe)}</strong>`;
+      if (r.birincil_cwe_adi) cweHtml += ` — ${esc(r.birincil_cwe_adi)}`;
+      if (r.alternatif_cweler && r.alternatif_cweler.length) {
+        cweHtml += `<br><span style="color:var(--muted);font-size:12.5px;">Alternatif: ${esc(r.alternatif_cweler.map(a => a.cwe).join(", "))}</span>`;
+      }
+      rows.push(["CWE Sınıfı", cweHtml, true]);
+    }
+    rows.push([
+      "Çalışan Araçlar",
+      `<code>${esc(r.arac_izi || "—")}</code>` +
+        (r.hakem_calisti ? ` <span style="color:var(--muted);font-size:12.5px;">(CWE Hakemi çalıştı: ${r.hakem_sure_sn} sn)</span>` : ""),
+      true
+    ]);
+    if (r.gerekce) {
+      rows.push(["Açıklama", r.gerekce]);
+    }
+    if (r.cagri_yolu && !r.cagri_yolu.includes("doğrulanmadı")) {
+      rows.push(["Veri Akışı (AST)", `<code>${esc(r.cagri_yolu)}</code>`, true]);
+    }
+    if (r.duzeltme_onerisi) {
+      rows.push(["Öneri", r.duzeltme_onerisi]);
+    }
+
+    document.getElementById("summaryTable").innerHTML = rows.map(row =>
+      `<tr><th>${esc(row[0])}</th><td>${row[2] ? row[1] : esc(row[1])}</td></tr>`
+    ).join("");
+
+    // Source Code Viewer
+    const flagged = new Set(r.kanit_satirlari || []);
+    const lines = (r.kod || "").replace(/\r\n/g, "\n").split("\n");
+    document.getElementById("codeViewer").innerHTML = lines.map((ln, idx) => {
+      const no = idx + 1;
+      const hit = flagged.has(no);
+      return `<div class="code-line ${hit ? 'flagged' : ''}">` +
+        `<span class="code-num">${no}</span>` +
+        `<span class="code-content">${esc(ln) || " "}</span>` +
+        (hit ? `<span class="line-tag">Kanıt satırı</span>` : "") +
+        `</div>`;
+    }).join("");
+    document.getElementById("flaggedNote").textContent = flagged.size
+      ? ("İşaretlenen satır: " + Array.from(flagged).join(", "))
+      : "";
+
+    // Fixed Code
+    const fixedBox = document.getElementById("fixedBox");
+    if (r.fixed_code && r.fixed_code.trim()) {
+      fixedBox.style.display = "block";
+      document.getElementById("fixedPre").textContent = r.fixed_code;
+    } else {
+      fixedBox.style.display = "none";
+    }
+
+    // RAG Matches
+    const refs = r.rag_referanslari || [];
+    const ragBody = document.getElementById("ragTableBody");
+    if (!refs.length) {
+      ragBody.innerHTML = `<tr><td colspan="6" style="color:var(--muted);">Eşleşen kayıt yok.</td></tr>`;
+    } else {
+      ragBody.innerHTML = refs.map((o, i) => {
+        const rowId = "refRow_" + i;
+        const snippet = `// Zafiyetli örnek (${o.cve}):\n${o.kod}` +
+          (o.fixed ? `\n\n// Düzeltilmiş hali:\n${o.fixed}` : "");
+        return `<tr>
+          <td style="color:var(--muted);">${o.sira}</td>
+          <td><code>${esc(o.cve)}</code></td>
+          <td>${esc(o.dil)}</td>
+          <td>${esc(o.cwe_isimleri)}</td>
+          <td style="font-family:var(--mono);">${o.skor.toFixed(3)}</td>
+          <td style="text-align:right;"><button class="btn" type="button" onclick="toggleRef('${rowId}', this)">Kodu Göster</button></td>
+        </tr>
+        <tr class="ref-code-row" id="${rowId}">
+          <td colspan="6"><pre class="ref-pre">${esc(snippet)}</pre></td>
+        </tr>`;
+      }).join("");
+    }
+
+    document.getElementById("rawPre").textContent = r.ham_rapor || "";
+  }
+
+  function toggleRef(id, btn) {
+    const row = document.getElementById(id);
+    if (!row) return;
+    const open = row.classList.toggle("open");
+    btn.textContent = open ? "Gizle" : "Kodu Göster";
+  }
+
+  function copyFixedCode() {
+    if (!CURRENT_REPORT || !CURRENT_REPORT.fixed_code) return;
+    navigator.clipboard.writeText(CURRENT_REPORT.fixed_code);
+  }
+
+  function verifyFixedCode() {
+    if (!CURRENT_REPORT || !CURRENT_REPORT.fixed_code) return;
+    document.getElementById("sampleSelect").value = "";
+    const base = (CURRENT_REPORT.dosya_adi || "kod").replace(/(\.[^.]+)$/, "_duzeltilmis$1");
+    document.getElementById("fileNameInput").value = base;
+    document.getElementById("langSelect").value = CURRENT_REPORT.dil || "auto";
+    codeInput.value = CURRENT_REPORT.fixed_code;
+    updateGutter();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    runScan();
+  }
+
+  function exportMarkdown() {
+    if (!CURRENT_REPORT) return;
+    const md = `# Kod Güvenliği Analiz Raporu (${CURRENT_REPORT.dosya_adi})\n\n` +
+      `- Tarih: ${CURRENT_REPORT.tarih}\n` +
+      `- Dil: ${CURRENT_REPORT.dil}\n` +
+      `- CWE: ${CURRENT_REPORT.birincil_cwe || "Yok"}\n` +
+      `- Süre: ${CURRENT_REPORT.sure_sn} sn\n\n---\n\n` +
+      CURRENT_REPORT.ham_rapor + "\n";
+    downloadFile(md, (CURRENT_REPORT.dosya_adi || "rapor") + ".md", "text/markdown;charset=utf-8");
+  }
+
+  function exportJson() {
+    if (!CURRENT_REPORT) return;
+    downloadFile(JSON.stringify(CURRENT_REPORT, null, 2), (CURRENT_REPORT.dosya_adi || "rapor") + ".json", "application/json;charset=utf-8");
+  }
+
+  function downloadFile(content, name, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function loadSidebarHistory() {
+    const box = document.getElementById("sidebarHistory");
+    try {
+      const r = await fetch("/api/gecmis");
+      const d = await r.json();
+      const list = d.kayitlar || [];
+      document.getElementById("historyCount").textContent = list.length;
+      if (!list.length) {
+        box.innerHTML = `<div style="padding:10px;font-size:12.5px;color:var(--subtle);">Henüz analiz kaydı yok</div>`;
+        return;
+      }
+      box.innerHTML = list.map(x => {
+        const isSafe = x.durum === "bulgu_yok";
+        const tag = isSafe ? "Temiz" : (x.birincil_cwe && x.birincil_cwe !== "—" ? x.birincil_cwe : "Aday");
+        const activeCls = ACTIVE_HISTORY_ID === x.id ? " active" : "";
+        return `<button class="history-item${activeCls}" type="button" onclick="openHistory(${x.id})">
+          <span class="hist-name">${esc(x.dosya_adi)}</span>
+          <span class="hist-tag ${isSafe ? 'safe' : 'vuln'}">${esc(tag)}</span>
+        </button>`;
+      }).join("");
+    } catch (e) {}
+  }
+
+  async function openHistory(id) {
+    try {
+      const r = await fetch("/api/gecmis/" + id);
+      const d = await r.json();
+      if (d.hata) return;
+      ACTIVE_HISTORY_ID = id;
+      switchView("scanView");
+      document.getElementById("sampleSelect").value = "";
+      document.getElementById("fileNameInput").value = d.dosya_adi || "";
+      codeInput.value = d.kod || "";
+      updateGutter();
+      renderReport(d);
+      loadSidebarHistory();
+    } catch (e) {}
+  }
+
+  async function loadStatus() {
+    try {
+      const r = await fetch("/api/durum");
+      const d = await r.json();
+      document.getElementById("topVectorBadge").textContent = `vulndb · ${d.vektor_sayisi.toLocaleString("tr-TR")} kayıt`;
+      const warm = (d.bellekteki_modeller && d.bellekteki_modeller.length)
+        ? d.bellekteki_modeller.map(m => `${m.name} (${m.size_vram_mb} MB VRAM)`).join(", ")
+        : "Hazır (ilk sorguda yüklenir)";
+      const rows = [
+        ["Ollama Servisi", d.ollama_aktif ? `<span class="badge safe">Çalışıyor</span> <code>127.0.0.1:11434</code>` : `<span class="badge danger">Kapalı</span>`],
+        ["Modeller", `<code>${esc(d.llm_model)}</code> · <code>${esc(d.emb_model)}</code>`],
+        ["GPU Belleği", esc(warm)],
+        ["RAG Veritabanı (vulndb)", `${d.vektor_sayisi.toLocaleString("tr-TR")} kayıt · ${d.cwe_sinif_sayisi} CWE sınıfı · ${d.desteklenen_dil_sayisi} dil`],
+        ["Open WebUI (:3000)", d.open_webui_aktif ? `<span class="badge safe">Çalışıyor</span> <a href="http://127.0.0.1:3000" target="_blank" style="color:var(--text);margin-left:6px;">Aç ↗</a>` : `<span class="badge danger">Kapalı</span>`],
+        ["RAG API (:8000)", d.rag_api_aktif ? `<span class="badge safe">Çalışıyor</span>` : `<span class="badge danger">Kapalı</span>`],
+        ["Proje Ekibi (Grup 8)", "Nisanur Çelebi (24118080069) · Umida Salyyeva (23118080411) · Zülal Güneş (23118080789)"]
+      ];
+      document.getElementById("statusTable").innerHTML = rows.map(x =>
+        `<tr><th>${esc(x[0])}</th><td>${x[1]}</td></tr>`
+      ).join("");
+    } catch (e) {}
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  updateGutter();
+  loadSamples();
+  loadSidebarHistory();
+  loadStatus();
+</script>
+</body>
+</html>

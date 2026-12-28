@@ -28,6 +28,8 @@ rag/
 ├── rag_motoru.py                # Hibrit RAG (0.70 np.dot + 0.30 Rich-BM25) + kNN oylaması
 ├── agent.py                     # Bounded read-only ajan döngüsü + MITRE CWE Hakemi + fail-closed
 ├── agent_araclari.py            # 4 salt-okunur araç (kod_oku, sembol_ara, cagrilari_incele, rag_ornek_ara)
+├── arayuz_servis.py             # Bağımsız yerel web arayüzü (127.0.0.1:8500, SQLite geçmiş, Markdown/JSON)
+├── templates/index.html         # Yerel web arayüzü şablonu (harici CDN/internet gerektirmez)
 ├── rag_servis.py                # OpenAI-uyumlu Flask API (Bearer key, loopback 127.0.0.1, dar CORS)
 ├── demo.py                      # Terminalden tek dosya veya toplu analiz aracı
 ├── sizinti_kontrol.py           # Set-bazlı veri sızıntısı denetimi
@@ -219,7 +221,17 @@ Ayrı Python servisi yerine doğrudan Open WebUI'nin dahili Knowledge RAG'ını 
 
 ---
 
-## 5. Servisi Çalıştırma (OpenAI-Uyumlu API & Open WebUI)
+## 5. Servisleri Çalıştırma (Bağımsız Web Arayüzü & Open WebUI API)
+
+### 5.1. Bağımsız Yerel Web Arayüzü (`127.0.0.1:8500` — Docker Gerektirmez)
+```bash
+# Ubuntu WSL / Linux veya Windows:
+python3 arayuz_servis.py   # (Windows'ta: python arayuz_servis.py)
+# Tarayıcıda açın: http://127.0.0.1:8500
+```
+Arayüzde 11 dildeki 12 hazır demo örneğini seçebilir, dosya yükleyebilir, kanıt satırlarını, `Analiz Özeti` tablosunu, önerilen düzeltmeyi (`Fixed Code`) ve getirilen `vulndb/` yama örneklerini inceleyip raporu `.md` / `.json` olarak indirebilirsiniz.
+
+### 5.2. OpenAI-Uyumlu API & Open WebUI (`127.0.0.1:8000`)
 
 Servis güvenlik gereği (`rag_servis.py`) varsayılan olarak yalnızca yerel **`127.0.0.1:8000`** üzerinde dinler, zorunlu **Bearer `RAG_API_KEY`** ister ve dar yerel CORS beyaz listesi uygular.
 
