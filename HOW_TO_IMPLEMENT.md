@@ -3,7 +3,7 @@
 **Gazi Üniversitesi — CENG367 (Scripting Languages) & CENG472 (Secure Coding)**  
 **Öğretim Üyesi:** Dr. Öğr. Üyesi Uraz Yavanoğlu  
 **Grup No:** 8 · **Proje Ekibi:** Nisanur Çelebi (`24118080069`) · Umida Salyyeva (`23118080411`) · Zülal Güneş (`23118080789`)  
-**Lisans:** MIT License ([LICENSE](LICENSE))
+**GitHub Deposu:** https://github.com/KtoxTheNisa/script_proje · **Lisans:** MIT License ([LICENSE](LICENSE))
 
 Bu kılavuz; **`rag.zip`** teslim paketinin veya GitHub deposunun **Ubuntu WSL2** ve **Windows** üzerinde tamamen yerel/çevrimdışı (offline) olarak nasıl kurulacağını, **Ollama ile RAG vektörlerinin nasıl embed edileceğini (`vektor_kaydet.py`)**, servisin nasıl çalıştırılacağını ve gerçek örnek çıktılarını adım adım anlatır.
 
@@ -56,8 +56,9 @@ rag/
 
 ```bash
 # 1) Paket dizinini açın (veya GitHub deposunu klonlayın)
-unzip rag.zip -d rag_proje
-cd rag_proje
+git clone https://github.com/KtoxTheNisa/script_proje.git && cd script_proje
+# veya teslim paketiyle:
+# unzip rag.zip -d rag_proje && cd rag_proje
 
 # 2) Python 3 sanal ortamı kurun ve bağımlılıkları yükleyin (PyTorch gerekmez)
 sudo apt update && sudo apt install -y python3 python3-venv python3-pip curl unzip
@@ -92,8 +93,9 @@ ollama --version
 ### 2.3. Windows PowerShell Üzerinde Kurulum
 
 ```powershell
-Expand-Archive -Path .\rag.zip -DestinationPath .\rag_proje -Force
-Set-Location .\rag_proje
+git clone https://github.com/KtoxTheNisa/script_proje.git; Set-Location .\script_proje
+# veya teslim paketiyle:
+# Expand-Archive -Path .\rag.zip -DestinationPath .\rag_proje -Force; Set-Location .\rag_proje
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt

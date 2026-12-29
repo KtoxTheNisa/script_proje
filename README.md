@@ -10,6 +10,7 @@
 | **Öğretim Üyesi** | Dr. Öğr. Üyesi Uraz Yavanoğlu |
 | **Grup No** | 8 |
 | **Grup Üyeleri** | **Nisanur Çelebi** (`24118080069`, CENG367) · **Umida Salyyeva** (`23118080411`, CENG367) · **Zülal Güneş** (`23118080789`, CENG472) |
+| **GitHub Deposu** | **[https://github.com/KtoxTheNisa/script_proje](https://github.com/KtoxTheNisa/script_proje)** |
 | **Teslim Paketi** | [`rag.zip`](rag.zip) *(kodlar, 10.385 vektörlü taşınabilir `vulndb/`, `ornek_kodlar/`, `openwebui_kb/` ve tutorial)* |
 | **Kurulum & RAG Embed Rehberi** | **[HOW_TO_IMPLEMENT.md](HOW_TO_IMPLEMENT.md)** *(Ollama & Ubuntu WSL adım adım RAG embedding + örnek çalıştırmalar)* |
 | **Eğitilmiş Model Dosyaları (GGUF)** | **[HuggingFace (`peachyogurt/kod-analiz-ft-v4-gguf`)](https://huggingface.co/peachyogurt/kod-analiz-ft-v4-gguf)** · **[Google Drive Yedek Klasörü](https://drive.google.com/drive/folders/1R3ZeOWgMjpyU3OHlrDjVDCBnAz-Zfg7I)** *(GitHub 100 MB sınırı nedeniyle; indirdikten sonra %100 çevrimdışı `ollama create` ile kurulur)* |
