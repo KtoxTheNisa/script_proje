@@ -11,8 +11,9 @@
 | **Group No** | 8 |
 | **Team Members** | **Nisanur Çelebi** (`24118080069`, CENG367) · **Umida Salyyeva** (`23118080411`, CENG367) · **Zülal Güneş** (`23118080789`, CENG472) |
 | **GitHub Repository** | **[https://github.com/KtoxTheNisa/script_proje](https://github.com/KtoxTheNisa/script_proje)** |
-| **Submission Archive** | [`rag.zip`](rag.zip) *(source code, portable 10,385-vector `vulndb/`, `ornek_kodlar/`, `openwebui_kb/`, and tutorial)* |
-| **Setup & RAG Embedding Guide** | **[HOW_TO_IMPLEMENT.md](HOW_TO_IMPLEMENT.md)** *(step-by-step Ollama & Ubuntu WSL RAG embedding tutorial and live examples)* |
+| **Project Report (PDF)** | **[Team8_CENG367_CENG472_Project_Report.pdf](Team8_CENG367_CENG472_Project_Report.pdf)** *(34-page full technical report, leakage audit, and evaluation)* |
+| **Setup & RAG Embedding Guide** | **[HOW_TO_IMPLEMENT.md](HOW_TO_IMPLEMENT.md)** · **[Team8_CENG367_CENG472_How_to_Implement.pdf](Team8_CENG367_CENG472_How_to_Implement.pdf)** *(concise Ollama, WSL2 & Windows setup guide)* |
+| **Submission Archive** | [`rag.zip`](rag.zip) *(source code, portable 10,385-vector `vulndb/`, `ornek_kodlar/`, `openwebui_kb/`, report & guide)* |
 | **Fine-Tuned Model Weights (GGUF)** | **[HuggingFace (`peachyogurt/kod-analiz-ft-v4-gguf`)](https://huggingface.co/peachyogurt/kod-analiz-ft-v4-gguf)** · **[Google Drive Mirror](https://drive.google.com/drive/folders/1R3ZeOWgMjpyU3OHlrDjVDCBnAz-Zfg7I)** *(hosted externally due to GitHub's 100 MB limit; imported 100% offline via `ollama create`)* |
 | **License** | **[MIT License](LICENSE)** |
 
@@ -178,7 +179,8 @@ Primary comparative evaluation uses the **76-case frozen 23-CWE hard split** (*0
 
 ## 7. Repository File Map
 
-- `HOW_TO_IMPLEMENT.md` & `rag.zip`: Step-by-step Ollama / Ubuntu WSL RAG embedding tutorial, setup guide, and portable submission archive
+- `Team8_CENG367_CENG472_Project_Report.pdf`: Full 34-page technical project report (architecture, implementation, leakage audit, results, and defect register)
+- `HOW_TO_IMPLEMENT.md`, `Team8_CENG367_CENG472_How_to_Implement.pdf` & `rag.zip`: Concise Ollama / Ubuntu WSL2 / Windows setup & RAG embedding guide and portable submission archive
 - `LICENSE`: MIT License
 - `ortak.py`: 23-class CWE taxonomy, loopback Ollama client (`kod-analiz-ft`, `qwen3-emb-06b`), 11-language detection, and comment/docstring stripper
 - `veri_hazirla.py` & `sizinti_kontrol.py`: Dataset construction and per-set leakage checks across `test` (`76`), `kor_test_32` (`32`), `ornek_kodlar` (`12`), and `val_v3_clean` (`220`)
