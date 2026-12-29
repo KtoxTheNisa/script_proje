@@ -1,89 +1,89 @@
-# Çok Dilli Kod Güvenliği Analizi (Agentic AI + Hibrit RAG + QLoRA + MITRE CWE Hakemi)
+# Multilingual Offline Code Security Auditing System (Agentic AI + Hybrid RAG + QLoRA + MITRE CWE Arbiter)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-## Proje ve Grup Bilgileri
+## Project & Team Information
 
-| Alan | Bilgi |
+| Field | Details |
 | :--- | :--- |
-| **Üniversite & Dersler** | Gazi Üniversitesi — **CENG367 (Scripting Languages)** & **CENG472 (Secure Coding)** |
-| **Öğretim Üyesi** | Dr. Öğr. Üyesi Uraz Yavanoğlu |
-| **Grup No** | 8 |
-| **Grup Üyeleri** | **Nisanur Çelebi** (`24118080069`, CENG367) · **Umida Salyyeva** (`23118080411`, CENG367) · **Zülal Güneş** (`23118080789`, CENG472) |
-| **GitHub Deposu** | **[https://github.com/KtoxTheNisa/script_proje](https://github.com/KtoxTheNisa/script_proje)** |
-| **Teslim Paketi** | [`rag.zip`](rag.zip) *(kodlar, 10.385 vektörlü taşınabilir `vulndb/`, `ornek_kodlar/`, `openwebui_kb/` ve tutorial)* |
-| **Kurulum & RAG Embed Rehberi** | **[HOW_TO_IMPLEMENT.md](HOW_TO_IMPLEMENT.md)** *(Ollama & Ubuntu WSL adım adım RAG embedding + örnek çalıştırmalar)* |
-| **Eğitilmiş Model Dosyaları (GGUF)** | **[HuggingFace (`peachyogurt/kod-analiz-ft-v4-gguf`)](https://huggingface.co/peachyogurt/kod-analiz-ft-v4-gguf)** · **[Google Drive Yedek Klasörü](https://drive.google.com/drive/folders/1R3ZeOWgMjpyU3OHlrDjVDCBnAz-Zfg7I)** *(GitHub 100 MB sınırı nedeniyle; indirdikten sonra %100 çevrimdışı `ollama create` ile kurulur)* |
-| **Lisans** | **[MIT License](LICENSE)** |
+| **University & Courses** | Gazi University — **CENG367 (Scripting Languages)** & **CENG472 (Secure Coding)** |
+| **Instructor** | Asst. Prof. Dr. Uraz Yavanoğlu |
+| **Group No** | 8 |
+| **Team Members** | **Nisanur Çelebi** (`24118080069`, CENG367) · **Umida Salyyeva** (`23118080411`, CENG367) · **Zülal Güneş** (`23118080789`, CENG472) |
+| **GitHub Repository** | **[https://github.com/KtoxTheNisa/script_proje](https://github.com/KtoxTheNisa/script_proje)** |
+| **Submission Archive** | [`rag.zip`](rag.zip) *(source code, portable 10,385-vector `vulndb/`, `ornek_kodlar/`, `openwebui_kb/`, and tutorial)* |
+| **Setup & RAG Embedding Guide** | **[HOW_TO_IMPLEMENT.md](HOW_TO_IMPLEMENT.md)** *(step-by-step Ollama & Ubuntu WSL RAG embedding tutorial and live examples)* |
+| **Fine-Tuned Model Weights (GGUF)** | **[HuggingFace (`peachyogurt/kod-analiz-ft-v4-gguf`)](https://huggingface.co/peachyogurt/kod-analiz-ft-v4-gguf)** · **[Google Drive Mirror](https://drive.google.com/drive/folders/1R3ZeOWgMjpyU3OHlrDjVDCBnAz-Zfg7I)** *(hosted externally due to GitHub's 100 MB limit; imported 100% offline via `ollama create`)* |
+| **License** | **[MIT License](LICENSE)** |
 
 ---
 
-Kaynak kodu yerel ve çevrimdışı ortamda inceleyen, açık adaylarını kaynak satırlarıyla raporlayan ve düzeltilmiş kod (`Fixed Code`) öneren Agentic AI + hibrit RAG tabanlı analiz sistemi. Bilgi tabanı **23 ana MITRE CWE sınıfını** kapsar.
+A fully local, offline static code security auditing system built on **Agentic AI + Hybrid RAG + QLoRA** that inspects source files, grounds vulnerability findings/candidates in verified source lines, and proposes patched code (`Fixed Code`). The knowledge base covers **23 canonical MITRE CWE classes**.
 
-Sistem; kod-özel (coder/codex) modeller kullanmadan, genel **`Qwen2.5-7B-Instruct`** tabanı üzerine **iki aşamalı deneyim-tekrarlı QLoRA (`FT-v4`)** ile ince ayarlanmış yerel **`kod-analiz-ft`** modeli, genel çok dilli **`qwen3-emb-06b`** (`Qwen3-Embedding-0.6B`, 32K bağlam) embedding modeli, **`vulndb/`** (**10.385** temiz çiftli vektör — ChromaDB + `vektorler.npz`), kod-farkındalıklı **`np.dot` + `Rich-BM25` hibrit araması** (`hybrid_w=0.30`, `knn_k=13`, ters sınıf-frekansı `prior_pow=0.45`) ve çelişki durumlarında aynı modelle çalışan **Eğitilmiş Karşılaştırmalı MITRE CWE Hakemi** ile çalışır. Çalışma anında PyTorch veya bulut API gerektirmez.
+Without using code-specialized (coder/codex) models, the system combines a general-purpose **`Qwen2.5-7B-Instruct`** base fine-tuned via **two-stage experience-replay QLoRA (`FT-v4`)** into local **`kod-analiz-ft`**, a general multilingual **`qwen3-emb-06b`** (`Qwen3-Embedding-0.6B`, 32K context) embedding model, **`vulndb/`** (**10,385** clean vulnerability-fix vectors — ChromaDB + portable `vektorler.npz`), code-aware **`np.dot` + `Rich-BM25` hybrid retrieval** (`hybrid_w=0.30`, `knn_k=13`, inverse class-frequency prior `prior_pow=0.45`), and a **Comparative MITRE CWE Arbiter** powered by the same local model whenever top-1 predictors disagree. No PyTorch or external cloud API is required at runtime.
 
-Desteklenen 11 programlama dili: **Python, PHP, JavaScript, TypeScript, Ruby, Java, Go, C#, Shell, C, C++**. AST çağrı incelemesi Python ile sınırlıdır.
+Supported 11 programming languages: **Python, PHP, JavaScript, TypeScript, Ruby, Java, Go, C#, Shell, C, C++**. Deterministic AST call verification is currently implemented for Python.
 
 ---
 
-## 1. Çevrimdışı teslim hazırlığı
+## 1. Offline Setup & Model Registration
 
-Varsayılan üretim modelleri **`kod-analiz-ft`** (`Qwen2.5-7B-Instruct` QLoRA `FT-v4` `Q4_K_M`, `4.36 GB`) ve **`qwen3-emb-06b`** (`Qwen3-Embedding-0.6B-Q8_0`, `610 MB`), bilgi tabanı ise depodaki hazır **`vulndb/`** (`10.385` temiz vektör) klasörüdür.
+The default production models are **`kod-analiz-ft`** (`Qwen2.5-7B-Instruct` QLoRA `FT-v4` `Q4_K_M`, `4.36 GB`) and **`qwen3-emb-06b`** (`Qwen3-Embedding-0.6B-Q8_0`, `610 MB`), backed by the pre-built **`vulndb/`** (`10,385` clean vectors) knowledge base included in this repository.
 
-GitHub'ın 100 MB dosya sınırı nedeniyle iki `.gguf` modeli tek seferlik indirme için hem **HuggingFace** hem **Google Drive** üzerinde sunulmuştur:
+Due to GitHub's 100 MB single-file limit, both `.gguf` weights are mirrored for a one-time download on **HuggingFace** and **Google Drive**:
 - **HuggingFace:** https://huggingface.co/peachyogurt/kod-analiz-ft-v4-gguf
   - [`kod-analiz-ft-v4_Q4_K_M.gguf`](https://huggingface.co/peachyogurt/kod-analiz-ft-v4-gguf/resolve/main/kod-analiz-ft-v4_Q4_K_M.gguf) (`4.36 GB`)
   - [`Qwen3-Embedding-0.6B-Q8_0.gguf`](https://huggingface.co/peachyogurt/kod-analiz-ft-v4-gguf/resolve/main/Qwen3-Embedding-0.6B-Q8_0.gguf) (`610 MB`)
-- **Google Drive Yedek:** https://drive.google.com/drive/folders/1R3ZeOWgMjpyU3OHlrDjVDCBnAz-Zfg7I
+- **Google Drive Mirror:** https://drive.google.com/drive/folders/1R3ZeOWgMjpyU3OHlrDjVDCBnAz-Zfg7I
 
 ```bash
-# 0) İki GGUF dosyasını proje klasörüne bir kez indirin (veya Google Drive / USB'den kopyalayın):
+# 0) Download both GGUF files once into the project root (or copy from Google Drive / USB):
 curl -L -o kod-analiz-ft-v4_Q4_K_M.gguf https://huggingface.co/peachyogurt/kod-analiz-ft-v4-gguf/resolve/main/kod-analiz-ft-v4_Q4_K_M.gguf
 curl -L -o Qwen3-Embedding-0.6B-Q8_0.gguf https://huggingface.co/peachyogurt/kod-analiz-ft-v4-gguf/resolve/main/Qwen3-Embedding-0.6B-Q8_0.gguf
 
-# Bu noktadan sonra interneti tamamen kapatabilirsiniz (%100 offline):
+# You can disconnect from the internet completely from this point on (100% offline):
 # 1) Fine-tuned LLM (Qwen2.5-7B-Instruct QLoRA FT-v4 Q4_K_M)
 ollama create kod-analiz-ft -f Modelfile.ft
 
-# 2) Çok dilli embedding (Qwen3-Embedding-0.6B-Q8_0.gguf)
+# 2) Multilingual embedding model (Qwen3-Embedding-0.6B-Q8_0.gguf)
 ollama create qwen3-emb-06b -f Modelfile.qwen3emb
 ```
 
-*(İsteğe bağlı olarak stok taban modellerle çalıştırmak için `LLM_MODEL=qwen2.5:7b` ve `EMB_MODEL=mxbai-embed-large` ortam değişkenleri kullanılabilir; ancak depodaki `vulndb/` indeksi 1024-boyutlu `qwen3-emb-06b` vektörleriyle hazırlanmıştır.)*
+*(Optional: to test with stock base models instead, set `LLM_MODEL=qwen2.5:7b` and `EMB_MODEL=mxbai-embed-large`; note that the bundled `vulndb/` index uses 1024-dimensional `qwen3-emb-06b` vectors.)*
 
-Teslimde `ollama list` ile `kod-analiz-ft` ve `qwen3-emb-06b` modellerinin yerelde bulunduğunu doğrulayın. Python paketlerini çevrimdışı kurmak için `python -m pip install --no-index --find-links <paket_dizini> -r requirements.txt` kullanın. Varsayılan Ollama adresi `127.0.0.1:11434` olup yalnızca loopback adresleri kabul edilir; bulut desteği olan Ollama sürümlerinde `OLLAMA_NO_CLOUD=1` kullanın. Yalnızca CPU üzerinde çalıştırmak için `OLLAMA_NUM_GPU=0` ayarlanabilir.
+Verify that both `kod-analiz-ft` and `qwen3-emb-06b` appear under `ollama list`. For air-gapped Python installation, use `python -m pip install --no-index --find-links <wheels_dir> -r requirements.txt`. The Ollama client (`ortak.py`) defaults to `127.0.0.1:11434` and strictly accepts loopback addresses only; set `OLLAMA_NO_CLOUD=1` on Ollama builds with cloud features, and set `OLLAMA_NUM_GPU=0` for CPU-only execution.
 
 ---
 
-## 2. Web Arayüzü ve Open WebUI + Ollama Seçenekleri
+## 2. Running the System (Web UI & Open WebUI + Ollama Options)
 
-### Seçenek A (Önerilen): Bağımsız Yerel Web Arayüzü (`arayuz_servis.py`)
-Docker veya harici bir arayüze gerek kalmadan doğrudan tarayıcıda çalışan yerleşik Flask + HTML/CSS/JS arayüzüdür (12 hazır örnek kod seçici, dosya yükleme, `Analiz Özeti` tablosu, kanıt satırı işaretlemesi, `Fixed Code` tek tıkla yeniden doğrulama, getirilen `vulndb/` yama inceleyici, Markdown/JSON dışa aktarma ve yerel SQLite tarama geçmişi):
+### Option A (Recommended): Standalone Local Web Interface (`arayuz_servis.py`)
+A self-contained Flask + HTML/CSS/JS browser interface requiring no Docker or external web assets (12 built-in demo files across 11 languages, file upload, structured analysis summary, line-level evidence highlighting, one-click `Fixed Code` re-verification, retrieved `vulndb/` patch inspector, Markdown/JSON export, and local SQLite scan history):
 
 ```bash
 python arayuz_servis.py
-# Tarayıcıdan açın: http://127.0.0.1:8500
+# Open in browser: http://127.0.0.1:8500
 ```
 
-### Seçenek B: OpenAI-Uyumlu Flask Servisi ile Open WebUI Bağlantısı (`rag_servis.py`)
+### Option B: OpenAI-Compatible Flask API for Open WebUI (`rag_servis.py`)
 
-Her kod analizinde `qwen3-emb-06b` + saf Python/NumPy **kod-farkındalıklı `Rich-BM25`** (camelCase/snake_case alt-belirteçleri + API çağrı bigramları) hibrit skorlaması (`0.70 × np.dot + 0.30 × Rich-BM25`, `knn_k=13`, `prior_pow=0.45`) kullanılarak **`vulndb/` içindeki 10.385 temiz kayıttan** en yakın örnekler ilk model turuna verilir. RAG+LLM, NoRAG ve hibrit RAG kNN sinyalleri ilk sırada çelişirse aynı `kod-analiz-ft` modeli resmi MITRE `1000.csv` tanımlarıyla **Karşılaştırmalı CWE Hakemi** olarak devreye girer ve 4 sinyal Condorcet ağırlıklı RRF (`2.2 / 0.9 / 1.7 / 1.2`) ile birleştirilir. Ajan; `kod_oku`, `sembol_ara`, Python AST `cagrilari_incele` ve `rag_ornek_ara` araçlarını seçerek satır kanıtlı rapor üretir.
+For each audit, `qwen3-emb-06b` + pure-Python/NumPy **code-aware `Rich-BM25`** (camelCase/snake_case sub-tokens + API call bigrams) hybrid scoring (`0.70 × np.dot + 0.30 × Rich-BM25`, `knn_k=13`, `prior_pow=0.45`) retrieves the closest vulnerability-fix examples from **`vulndb/` (10,385 clean records)**. Whenever RAG+LLM, NoRAG, and hybrid RAG kNN disagree on rank-1, `kod-analiz-ft` is invoked as a **Comparative MITRE CWE Arbiter** with official `1000.csv` definitions, and all four signals are fused via weighted Condorcet RRF (`2.2 / 0.9 / 1.7 / 1.2`). The bounded read-only agent invokes `kod_oku`, `sembol_ara`, Python AST `cagrilari_incele`, and `rag_ornek_ara` to produce a line-grounded audit report.
 
-1. Oturumda `RAG_API_KEY` belirleyin (`$env:RAG_API_KEY = "<anahtarınız>"` / `export RAG_API_KEY='<anahtarınız>'`) ve `baslat.bat` / `bash baslat.sh` (veya `python rag_servis.py`) çalıştırın. Servis varsayılan olarak yalnızca yerel geri-döngü adresini (`RAG_HOST=127.0.0.1`) ve açık yerel CORS beyaz listesini (`RAG_ALLOWED_ORIGINS`) kabul eder; Docker içindeki Open WebUI bağlantısı için `RAG_HOST=0.0.0.0` açıkça ayarlanmalıdır.
-2. **Open WebUI -> Admin Panel -> Settings -> Connections -> OpenAI API -> `+`** ekranına yerel host için `http://127.0.0.1:8000/v1` (Docker için `RAG_HOST=0.0.0.0` ile `http://host.docker.internal:8000/v1` veya Linux'ta `http://172.17.0.1:8000/v1`) ve aynı `RAG_API_KEY` değerini girin.
-3. Sohbet ekranından **`kod-analiz-rag`** modelini seçin.
+1. Set `RAG_API_KEY` in your shell (`$env:RAG_API_KEY = "<your-key>"` / `export RAG_API_KEY='<your-key>'`) and launch `baslat.bat` / `bash baslat.sh` (or `python rag_servis.py`). By default, the server binds strictly to loopback (`RAG_HOST=127.0.0.1`) with an explicit local CORS allowlist (`RAG_ALLOWED_ORIGINS`); set `RAG_HOST=0.0.0.0` explicitly only when connecting from a Docker Open WebUI container.
+2. In **Open WebUI -> Admin Panel -> Settings -> Connections -> OpenAI API -> `+`**, enter `http://127.0.0.1:8000/v1` (or `http://host.docker.internal:8000/v1` on Windows/macOS Docker, `http://172.17.0.1:8000/v1` on Linux Docker, with `RAG_HOST=0.0.0.0`) and the same `RAG_API_KEY`.
+3. Select model **`kod-analiz-rag`** in chat.
 
-### Seçenek C: Doğrudan Open WebUI Knowledge ile tek çağrılı RAG karşılaştırması
-1. `ollama create kod-analiz -f Modelfile` (`FROM kod-analiz-ft`) komutunu çalıştırın.
-2. **Settings -> Documents** altında Embedding Engine = **Ollama**, model = **`qwen3-emb-06b`** (`Top K = 3`) seçin.
-3. **Workspace -> Knowledge** altında **`openwebui_kb/`** klasöründeki 16 adet kategori `.md` dosyasını yükleyip `kod-analiz` modeline bağlayın.
+### Option C: Direct Open WebUI Built-In Knowledge RAG (Single-Turn Comparison)
+1. Run `ollama create kod-analiz -f Modelfile` (`FROM kod-analiz-ft`).
+2. Under **Settings -> Documents**, set Embedding Engine = **Ollama**, model = **`qwen3-emb-06b`** (`Top K = 3`).
+3. Under **Workspace -> Knowledge**, upload the 16 category `.md` files from **`openwebui_kb/`** and attach them to the `kod-analiz` model.
 
 ---
 
-## 3. Terminalden Hızlı Deneme ve Tek Komutta 120 Örneklik Doğrulama
+## 3. Quick CLI Demo & Instant Verification
 
 ```bash
-# 11 dilin tamamını kapsayan 12 canlı demo dosyası (ornek_kodlar/ — 12/12 Tam CWE)
+# 12 live demo files covering all 11 languages (ornek_kodlar/ — 12/12 exact CWE)
 python demo.py ornek_kodlar/guvenli_sorgu.py
 python demo.py ornek_kodlar/guvenli_kopya.cpp
 python demo.py ornek_kodlar/komut_calistirma.py
@@ -97,7 +97,7 @@ python demo.py ornek_kodlar/marshal_yukle.rb
 python demo.py ornek_kodlar/xxe_xml.cs
 python demo.py ornek_kodlar/kabuk_enjekte.sh
 
-# Birim testleri (54/54), set-bazlı veri sızıntısı denetimi, val80 karşılaştırması ve 120 örneklik rapor
+# Unit tests (54/54), per-set leakage check, val80 diagnostics, and 120-case summary
 python -m unittest -v test_agent.py
 python sizinti_kontrol.py
 python dogrulama/val_dogrula.py
@@ -109,89 +109,89 @@ python rapor.py test_coder7b
 
 ---
 
-## 4. Veri Seti, Deneyim-Tekrarlı QLoRA (`FT-v4`) ve Veri Sızıntısı Denetimi
+## 4. Datasets, Experience-Replay QLoRA (`FT-v4`), and Leakage Audit
 
-- **Aktif Hibrit RAG Bilgi Tabanı (`vulndb/`) vs Çekirdek Bölme (`veri_cokdilli.json`):** `veri_cokdilli.json` içindeki başlangıç çekirdek `kb` bölmesi **`1.062` kayıt** (`vulndb_v1`) içerir; sistemin çalışma anında aktif olarak yüklediği genişletilmiş hibrit RAG vektör deposu **`vulndb/`** ise **`10.385` temiz çiftli (zafiyet + yama) vektör** barındırır (23 CWE sınıfı, 10 dil; gürültülü commit-bazlı `BigVul`/`DiverseVul` hariç; `qwen3-emb-06b` + `Rich-BM25`; `chroma.sqlite3` `81.26 MB < 100 MB`).
-- **İki Aşamalı Temiz QLoRA (`kod-analiz-ft`, genel `Qwen/Qwen2.5-7B-Instruct`):**
-  - *Aşama 1 (`FT-v1`):* `3.216` çok dilli örnek (`r=16`, `40.3M` parametre; `val_loss: 1.1358 → 0.1217`).
-  - *Aşama 2 (`FT-v4`, Deneyim-Tekrarlı + MITRE CWE Hakemi):* `FT-v1` üzerinden `1.946` dengeli örnekle (`750` `v1` benchmark + güvenli tekrar + `676` kısa/orta gerçek CVE fonksiyonu + `520` resmi `1000.csv` tanımlı Karşılaştırmalı MITRE CWE Hakemi; `6.94 GB` VRAM, sıfır RAM taşması; `val_hdr: 0.9700 → 0.0854`).
-- **Set-Bazlı Veri Sızıntısı Doğrulaması (`python sizinti_kontrol.py` + yerel QLoRA eğitim denetimi):**
-  - `test` (`n=76`, donmuş ana test kümesi): **0 CVE, 0 MD5, maks. Jaccard `0.545` (eşik `0.55` altında)** — `vulndb/` (`10.385`) ile maks. Jaccard **`0.462`**, `FT-v1` (`3.216`) ile **`0.545`**, `FT-v4` (`1.946`) ile **`0.330`**, çekirdek `kb` (`1.062`) ile **`0.545`** (`0/76` eşik üstü).
-  - `ornek_kodlar/` (`n=12`): `vulndb/` ile maks. Jaccard **`0.370`**, `FT-v1` ile **`0.389`**, `FT-v4` ile **`0.239`** — **`0` MD5, `0/12` eşik üstü (`< 0.55`)**.
-  - `kor_test_32.json` (`n=32`): aktif `vulndb/` ile maks. Jaccard **`0.467`** ve `FT-v4` ile **`0.316`** (`0/32` eşik üstü); `FT-v1` ile kısa şablon benzerliği gösteren 3 el-yazımı kalıp (`VULN-16` `0.722`, `SAFE-11` `0.615`, `SAFE-13` `0.575`) hariç tutulduğunda kalan **29 temiz örnekte de sonuç `%100.0` (`29/29`, `14/14` güvenli)** olarak korunmaktadır.
-  - `dogrulama/val_v3_clean.jsonl` (`n=220`, ara doğrulama): `test` ile `0` CVE / `0` MD5 / `0` Jaccard ≥ 0.55 (`maks. 0.429`); buna karşılık aktif `vulndb/` ile **`43/220` kayıt (`Jaccard ≥ 0.55`)** ve `val80` (`n=80`) alt kümesinde önceki QLoRA eğitim aşamalarıyla **`37/80` kayıt** çakışmaktadır. Bu nedenle `val80` sızıntısız (held-out) bir doğrulama kümesi olarak kullanılmaz.
+- **Active Hybrid RAG Store (`vulndb/`) vs. Core Split (`veri_cokdilli.json`):** The initial core `kb` partition in `veri_cokdilli.json` holds **`1,062` records** (`vulndb_v1`), while the expanded runtime hybrid RAG store **`vulndb/`** holds **`10,385` clean vulnerability-fix vectors** across 23 CWE classes and 10 languages (excluding noisy commit-mined `BigVul`/`DiverseVul`; `qwen3-emb-06b` + `Rich-BM25`; `chroma.sqlite3` `81.26 MB < 100 MB`).
+- **Two-Stage Clean QLoRA (`kod-analiz-ft`, base `Qwen/Qwen2.5-7B-Instruct`):**
+  - *Stage 1 (`FT-v1`):* `3,216` multilingual examples (`r=16`, `40.3M` trainable parameters; `val_loss: 1.1358 → 0.1217`).
+  - *Stage 2 (`FT-v4`, Experience Replay + MITRE CWE Arbiter):* `1,946` balanced examples on top of `FT-v1` (`750` replayed `v1` benchmark + safe examples, `676` short/medium real CVE functions, and `520` Comparative MITRE CWE Arbiter examples using official `1000.csv` definitions; `6.94 GB` peak VRAM on RTX 4060; `val_loss: 0.9700 → 0.0854`).
+- **Per-Set Leakage Verification (`python sizinti_kontrol.py` + local QLoRA training audit):**
+  - `test` (`n=76`, primary frozen hard split): **0 CVE, 0 MD5, max Jaccard `0.545` (strictly below `0.55`)** — max Jaccard **`0.462`** vs. `vulndb/` (`10,385`), **`0.545`** vs. `FT-v1` (`3,216`), **`0.330`** vs. `FT-v4` (`1,946`), and **`0.545`** vs. core `kb` (`1,062`) (`0/76` above threshold).
+  - `ornek_kodlar/` (`n=12`): max Jaccard **`0.370`** vs. `vulndb/`, **`0.389`** vs. `FT-v1`, **`0.239`** vs. `FT-v4` — **`0` MD5, `0/12` above `0.55`**.
+  - `kor_test_32.json` (`n=32`): max Jaccard **`0.467`** vs. `vulndb/` and **`0.316`** vs. `FT-v4` (`0/32` above threshold); excluding 3 short canonical hand-written templates overlapping `FT-v1` (`VULN-16` `0.722`, `SAFE-11` `0.615`, `SAFE-13` `0.575`), accuracy on the remaining **29 strictly clean cases remains `100.0%` (`29/29`, `14/14` safe)**.
+  - `dogrulama/val_v3_clean.jsonl` (`n=220`, intermediate diagnostic set): `0` CVE / `0` MD5 / `0` Jaccard ≥ 0.55 vs. `test` (`max 0.429`), but **`43/220` records (`Jaccard ≥ 0.55`)** overlap with `vulndb/` and **`37/80` records** in `val80` appear in earlier QLoRA training files. Accordingly, `val80` is reported for diagnostics only, not as a held-out benchmark.
 
 ---
 
-## 5. Değerlendirme Sonuçları
+## 5. Evaluation Results
 
-### A. Donmuş 23-CWE Ana Kıyaslaması (`n=76`) ve 120 Örneklik Birleşik Özet (`python toplu_test.py rapor`)
+### A. Frozen 23-CWE Hard Split (`n=76`) and Combined 120-Case Summary (`python toplu_test.py rapor`)
 
-Birincil karşılaştırmalı değerlendirme **76 örneklik donmuş 23-CWE testi** (*0 CVE, 0 MD5, maks. Jaccard `0.545 < 0.55`*; **%75.0 Top-1 / %86.8 Top-3 / %88.2 Aile-3**) üzerinden yapılır; 11 dilli dengeli kör test (`kor_test_32.json`, temiz `29/29 = %100.0`) ve canlı demo dosyaları (`ornek_kodlar/`, `12/12 = %100.0`) ile birlikte 120 örneklik birleşik özet aşağıda verilmiştir:
+Primary comparative evaluation uses the **76-case frozen 23-CWE hard split** (*0 CVE, 0 MD5, max Jaccard `0.545 < 0.55`*; **75.0% Top-1 / 86.8% Top-3 / 88.2% Family-3**). The 11-language balanced hand-written set (`kor_test_32.json`, clean `29/29 = 100.0%`) and live demo files (`ornek_kodlar/`, `12/12 = 100.0%`) are reported separately alongside the 120-case combined summary:
 
-| Test Grubu | `n` | Güvenli/Zafiyet Ayrımı | Top-1 | Top-3 | Aile-1 | Aile-3 |
+| Test Group | `n` | Safe/Vuln Split | Top-1 | Top-3 | Family-1 | Family-3 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| 1. Donmuş 23-CWE Testi (`test`, gerçek CVE + 4 benchmark) | 76 | **%100.0** (`76/76`) | %75.0 | **%86.8** | %78.9 | **%88.2** |
-| 2. 11-Dilli Güvenli/Zafiyetli Kör Test (`kor_test_32.json`) | 32 | **%100.0** (`32/32`) | **%100.0** | **%100.0** | **%100.0** | **%100.0** |
-| 3. 11-Dilli Demo Dosyaları (`ornek_kodlar/`, 12 dosya) | 12 | **%100.0** (`12/12`) | **%100.0** | **%100.0** | **%100.0** | **%100.0** |
-| **TOPLAM BİRLEŞİK MASTER TEST** | **120** | **%100.0 (`120/120`)** | **%84.2 (`101/120`)** | **%91.7 (`110/120`)** | **%86.7 (`104/120`)** | **%92.5 (`111/120`)** |
+| 1. Frozen 23-CWE Hard Split (`test`, real CVE + 4 benchmarks) | 76 | **100.0%** (`76/76`) | 75.0% | **86.8%** | 78.9% | **88.2%** |
+| 2. 11-Language Balanced Hand-Written Set (`kor_test_32.json`) | 32 | **100.0%** (`32/32`) | **100.0%** | **100.0%** | **100.0%** | **100.0%** |
+| 3. 11-Language Demo Files (`ornek_kodlar/`, 12 files) | 12 | **100.0%** (`12/12`) | **100.0%** | **100.0%** | **100.0%** | **100.0%** |
+| **COMBINED SUMMARY** | **120** | **100.0% (`120/120`)** | **84.2% (`101/120`)** | **91.7% (`110/120`)** | **86.7% (`104/120`)** | **92.5% (`111/120`)** |
 
-- **Özet (`n=120`, güncel sertleştirilmiş kod üzerinde yeniden koşuldu):** Güvenli/Zafiyet Ayrımı **`120 / 120 (%100.0)`**, Aday/Bulgu Recall **`102 / 102 (%100.0)`**, Yanlış Alarm Oranı (FPR) **`0 / 18 (%0.0; Wilson %95 GA: [%0.0, %17.6])`**, Birleşik Top-1 **`101 / 120 (%84.2)`**, Birleşik Top-3 **`110 / 120 (%91.7)`**, Birleşik Top-3 Aile **`111 / 120 (%92.5)`**.
-- **Güven Kademesi Dağılımı (`n=120`):** Python AST doğrulamalı `bulgu` (`B*`): **`3`** (`2` `kor_test_32`, `1` `ornek_12`, `0` `test`), satır alıntılı `aday_ajan`: **`60`** (`43` `test`, `10` `kor_test_32`, `7` `ornek_12`), tek-turlu yedek `aday_yedek`: **`39`** (`33` `test`, `4` `kor_test_32`, `2` `ornek_12`), `bulgu_yok`: **`18`**, `kanit_yetersiz`: **`0`**.
-- **Ölçülen Hakem ve Hat Süreleri (`n=120`):** MITRE CWE Hakemi `49 / 120` (`%40.8`) örnekte devreye girmiş ve ortalama **`2.18 sn`** (`min 1.73 sn`, `max 2.44 sn`) sürmüştür (`test`: `43/76`, ort. `2.17 sn`, toplam ajan hattı ort. `15.92 sn/kod`; `kor_test_32`: `8.24 sn/kod`; `ornek_12`: `11.47 sn/kod`).
-- **Otomatik Yazılım ve Güvenlik Birim Testleri (`test_agent.py`):** **`54 / 54` geçti (`< 1 sn`)** — fail-closed `_sonlandir`, dar CORS / `127.0.0.1` dinleme, `CWE-22` sınır kontrolü (`CWE-287`/`863` reddi) ve yapılandırılmış `sonuc` doğrulaması dâhil.
-- **Ara Sürüm Karşılaştırması (`python dogrulama/val_dogrula.py`, `val80`, `n=80`):** 4-sinyalli RRF'de `FT-v1` `%55.0 / %72.5`, **`FT-v4` `%63.7 / %78.8` (`%80.0` Aile-3)**, `FT-v5` `%61.3 / %80.0` *(not: `val_v3_clean` ile `vulndb/` arasında `43/220` Jaccard ≥ 0.55 ve `val80` içinde `37/80` eğitim çakışması bulunduğundan `val80` yalnızca geliştirme içi ara kontrol kaydıdır; ana değerlendirme donmuş `test` kümesidir)*.
+- **Summary (`n=120`, freshly re-evaluated on the hardened codebase):** Safe/Vulnerable accuracy **`120 / 120 (100.0%)`**, Candidate/Finding Recall **`102 / 102 (100.0%)`**, False Positive Rate **`0 / 18 (0.0%; two-sided Wilson 95% CI: [0.0%, 17.6%])`**, Combined Top-1 **`101 / 120 (84.2%)`**, Combined Top-3 **`110 / 120 (91.7%)`**, Combined Family-3 **`111 / 120 (92.5%)`**.
+- **Verdict Trust-Tier Breakdown (`n=120`):** Python AST-verified `bulgu` (`B*`): **`3`** (`2` `kor_test_32`, `1` `ornek_12`, `0` `test`); line-verified `aday_ajan`: **`60`** (`43` `test`, `10` `kor_test_32`, `7` `ornek_12`); one-shot fallback `aday_yedek`: **`39`** (`33` `test`, `4` `kor_test_32`, `2` `ornek_12`); `bulgu_yok`: **`18`**; `kanit_yetersiz`: **`0`**.
+- **Measured Arbiter & Pipeline Timing (`n=120`):** The MITRE CWE Arbiter triggered on `49 / 120` (`40.8%`) cases with a mean duration of **`2.18 s`** (`min 1.73 s`, `max 2.44 s`) (`test`: `43/76`, mean `2.17 s`, full-pipeline mean `15.92 s/file`; `kor_test_32`: `8.24 s/file`; `ornek_12`: `11.47 s/file`).
+- **Automated Unit & Security Tests (`test_agent.py`):** **`54 / 54` passed (`< 1 s`)** — covering fail-closed `_sonlandir`, restricted CORS / `127.0.0.1` loopback binding, strict `CWE-22` path containment (rejecting `CWE-287`/`863`), and structured `sonuc` outputs.
+- **Diagnostic Variant Comparison (`python dogrulama/val_dogrula.py`, `val80`, `n=80`):** 4-signal RRF scores: `FT-v1` `55.0% / 72.5%`, **`FT-v4` `63.7% / 78.8%` (`80.0%` Family-3)**, `FT-v5` `61.3% / 80.0%` *(diagnostic only; see leakage note in Section 4)*.
 
-### B. Donmuş 23-CWE Testi (`test`, `n=76`; 0 CVE, 0 MD5, maks. Jaccard 0.545 < 0.55) — Taban (`qwen2.5:7b`) vs Teslim (`FT-v4` + `vulndb/` `10.385`)
+### B. Frozen 23-CWE Hard Split (`test`, `n=76`) — Baseline (`qwen2.5:7b`) vs. Final System (`FT-v4` + `vulndb/` `10,385`)
 
-| Yöntem (`test`, `n=76`, 23 CWE) | Top-1 (23 CWE) | Top-3 (23 CWE) | Top-1 Aile | Top-3 Aile |
+| Method (`test`, `n=76`, 23 CWE) | Top-1 (23 CWE) | Top-3 (23 CWE) | Family-1 | Family-3 |
 | :--- | :---: | :---: | :---: | :---: |
-| 1. En sık 3 CWE (Taban) | %5.3 | %15.8 | %5.3 | %15.8 |
-| 2a. Sadece LLM — Taban `qwen2.5:7b` (RAG yok) | %31.6 | %35.5 | %38.2 | %42.1 |
-| **2b. Sadece LLM — `kod-analiz-ft` (`FT-v4`, RAG yok)** | **%67.1 (+35.5)** | **%72.4 (+36.9)** | **%69.7** | **%75.0** |
-| 3a. Sadece RAG — v1 (`1.062`, `mxbai-embed-large`) | %51.3 | %65.8 | %60.5 | %75.0 |
-| **3b. Sadece RAG — v4 (`10.385`, `qwen3-emb-06b` + `Rich-BM25`)** | %51.3 | **%71.1 (+5.3)** | %56.6 | %73.7 |
-| 4a. Tek-Turlu RAG + LLM (Taban `qwen2.5:7b` + v1) | %55.3 | %72.4 | %63.2 | %76.3 |
-| **4b. Tek-Turlu RAG + LLM (`FT-v4` + `vulndb_v4`)** | **%73.7 (+18.4)** | **%82.9 (+10.5)** | **%77.6** | **%84.2** |
-| 5a. Agentic AI + RAG (Taban: `qwen2.5:7b` + v1) | %55.3 | %72.4 | %60.5 | %76.3 |
-| 5b. Agentic AI + RAG (Ara Sürüm: `FT-v1` + v3 `6.794`) | %75.0 | %81.6 | %76.3 | %82.9 |
-| **5c. Agentic AI + Hibrit RAG + Hakem (Teslim: `FT-v4` + v4)** | **%75.0 (+19.7)** | **%86.8 (+14.4)** | **%78.9 (+18.4)** | **%88.2 (+11.9)** |
-| *Ek Karşılaştırma:* RAG + LLM (`qwen2.5-coder:7b` + v1, kod-özel) | %61.8 | %72.4 | %71.1 | %77.6 |
+| 1. Most frequent 3 CWEs (Majority Baseline) | 5.3% | 15.8% | 5.3% | 15.8% |
+| 2a. LLM Only — Base `qwen2.5:7b` (No RAG) | 31.6% | 35.5% | 38.2% | 42.1% |
+| **2b. LLM Only — `kod-analiz-ft` (`FT-v4`, No RAG)** | **67.1% (+35.5)** | **72.4% (+36.9)** | **69.7%** | **75.0%** |
+| 3a. RAG Only — v1 (`1,062`, `mxbai-embed-large`) | 51.3% | 65.8% | 60.5% | 75.0% |
+| **3b. RAG Only — v4 (`10,385`, `qwen3-emb-06b` + `Rich-BM25`)** | 51.3% | **71.1% (+5.3)** | 56.6% | 73.7% |
+| 4a. One-Shot RAG + LLM (Base `qwen2.5:7b` + v1) | 55.3% | 72.4% | 63.2% | 76.3% |
+| **4b. One-Shot RAG + LLM (`FT-v4` + `vulndb_v4`)** | **73.7% (+18.4)** | **82.9% (+10.5)** | **77.6%** | **84.2%** |
+| 5a. Agentic AI + RAG (Base: `qwen2.5:7b` + v1) | 55.3% | 72.4% | 60.5% | 76.3% |
+| 5b. Agentic AI + RAG (Intermediate: `FT-v1` + v3 `6,794`) | 75.0% | 81.6% | 76.3% | 82.9% |
+| **5c. Agentic AI + Hybrid RAG + Arbiter (Final: `FT-v4` + v4)** | **75.0% (+19.7)** | **86.8% (+14.4)** | **78.9% (+18.4)** | **88.2% (+11.9)** |
+| *Extra Baseline:* RAG + LLM (`qwen2.5-coder:7b` + v1, code-specific) | 61.8% | 72.4% | 71.1% | 77.6% |
 
-- **Betik, Web & Uygulama Dilleri (`n=68`):** **`%77.9` Top-1 · `%88.2` Top-3 · `%79.4` Top-1 Aile · `%88.2` Top-3 Aile** (`0` kaçırılan aday; toplam ajan hattı ort. `15.30 sn/kod`, tüm `n=76` ort. `15.92 sn/kod`).
-- **Kaynak Bazlı Kırılım (`n=76`):** Standart 4 benchmark (`n=47`) **`%83.0` Top-1 / `%87.2` Top-3**; gerçek üretim `CVEfixes` (`n=29`) **`%62.1` Top-1 (`+24.2`) / `%86.2` Top-3 (`+31.0`) / `%89.7` Top-3 Aile (`+31.1`)**.
-- **Şeffaflık Notları:** Donmuş `test` (`n=76`) kümesindeki tüm 76 tespit model adayıdır (`43` `aday_ajan` + `33` `aday_yedek`; AST `bulgu=0`). `CWE-200` 2–3. sıralarda `37/76` kez önerilmiş olup Top-3'e katkısı `2/76` (`+2.6` puan; hariç Top-3 `%84.2`); birincil metrik olan Top-1 (`%75.0`) bundan etkilenmez.
-- **Ablasyonlar:** `FT-v2` (gürültülü BigVul/DiverseVul + çeldirici: `%64.5` T1 / `%77.6` T3), `FT-v3` (tekrarsız Aşama-2: `%72.4` / `%80.3`) ve `FT-v5` (`ckpt-201`, `val80` Top-1 `%61.3 < %63.7`, donmuş `test` `%75.0` / `%82.9`) elenmiş; **`FT-v4` + `vulndb/` `10.385` + MITRE Hakem** teslim sürümü olarak seçilmiştir.
-
----
-
-## 6. Bilinen Sınırlamalar
-
-- **Model seçimi ve `val80` çakışması (D1):** Geliştirme sırasında model sürümleri (`FT-v1`..`FT-v5`) 76 örneklik `test` kümesinde de gözlemlenmiştir; ayrıca `dogrulama/val_v3_clean.jsonl` (`n=220`) aktif `vulndb/` ile `43/220` kayıt (`Jaccard ≥ 0.55`) ve `val80` (`n=80`) önceki QLoRA eğitim verileriyle `37/80` kayıt paylaştığından bağımsız bir held-out seçim kümesi değildir.
-- **Ajan-sınıflandırıcı bağımlılığı (D4):** Tek-turlu ön sınıflandırma çıktısı (`on_siniflandirma`) ajan döngüsüne bağlam olarak verilir; ajan kararları birinci aşamadan istatistiksel olarak bağımsız değildir.
-- **`CWE-200` aşırı etiketlemesi (D5):** `CWE-200`, donmuş `test` (`n=76`) kümesinde `40/76` tahmin listesinde (`37` kez 2–3. sırada) ve el-yazımı/demo zafiyetli örneklerin `21/26`'sında yer alarak Top-3 doğruluğunu `+2.6` puan yükseltir (Top-1 metriği etkilenmez).
-- **Küçük güvenli örnek kümesi (D6):** Güvenli kod özgüllüğü `n=18` örnekle ölçülmüştür (`0/18` yanlış alarm; %95 tek taraflı Clopper-Pearson üst sınırı `%15.3`, iki taraflı Wilson %95 güven aralığı `[%0.0, %17.6]`).
-- **Yalnızca Python için AST doğrulaması ve aday kademeleri (D11):** Deterministik AST bulgu doğrulaması (`bulgu`, `B*`) yalnızca Python (`subprocess(..., shell=True)` ve `eval`) için mevcuttur; donmuş `test` (`n=76`) kümesindeki tüm tespitler insan incelemesi gerektiren aday kademesindedir (`43` `aday_ajan`, `33` `aday_yedek`, `0` AST `bulgu`).
-- **Dil dengesizliği ve çok-kiracılı erişim (D9, D10):** `vulndb/` kamusal CVE/CWE kayıtlarını içerir, kullanıcı/kiracı bazlı erişim filtresi (ACL) barındırmaz ve dil dağılımı dengesizdir (aktif `vulndb/` C `%33.6`, PHP `%23.1`, Python `%14.8` ağırlıklı; çekirdek `kb` `%46.7` Python).
+- **Scripting, Web & Application Languages (`n=68`):** **`77.9%` Top-1 · `88.2%` Top-3 · `79.4%` Family-1 · `88.2%` Family-3** (`0` missed cases; mean `15.30 s/file`, overall `n=76` mean `15.92 s/file`).
+- **Source Breakdown (`n=76`):** Standard 4 benchmarks (`n=47`) **`83.0%` Top-1 / `87.2%` Top-3**; real-world production `CVEfixes` (`n=29`) **`62.1%` Top-1 (`+24.2`) / `86.2%` Top-3 (`+31.0`) / `89.7%` Family-3 (`+31.1`)**.
+- **Transparency Notes:** All 76 detections on the frozen hard split are model candidates requiring review (`43` `aday_ajan` + `33` `aday_yedek`; AST `bulgu=0`). `CWE-200` appears in positions 2–3 on `37/76` cases, contributing `2/76` (`+2.6 pp`) to Top-3 (`84.2%` without it), with zero effect on primary Top-1 (`75.0%`).
+- **Ablations:** `FT-v2` (noisy BigVul/DiverseVul: `64.5%` T1 / `77.6%` T3), `FT-v3` (Stage-2 without replay: `72.4%` / `80.3%`), and `FT-v5` (`ckpt-201`, `val80` Top-1 `61.3% < 63.7%`, frozen `test` `75.0%` / `82.9%`) were discarded in favor of **`FT-v4` + `vulndb/` `10,385` + MITRE Arbiter**.
 
 ---
 
-## 7. Dosya Özeti
+## 6. Known Limitations
 
-- `HOW_TO_IMPLEMENT.md` & `rag.zip` : Ollama / Ubuntu WSL adım adım RAG embedding, kurulum, örnek çalıştırma rehberi ve taşınabilir teslim paketi
-- `LICENSE` : MIT Lisansı
-- `ortak.py` : 23-sınıf CWE eşlemesi, yerel model seçimi (`kod-analiz-ft`, `qwen3-emb-06b`), 11-dil tespiti ve yorum temizleyici
-- `veri_hazirla.py` & `sizinti_kontrol.py` : Veri hazırlama ve `test` (`76`), `kor_test_32` (`32`), `ornek_kodlar` (`12`) + `val_v3_clean` (`220`) için set-bazlı sızıntı doğrulaması
-- `rag_motoru.py` : `qwen3-emb-06b` (`np.dot`) + `Rich-BM25` hibrit araması (`hybrid_w=0.30`, `knn_k=13`, `prior_pow=0.45`), MITRE CWE Hakemi promptu ve LLM kod analizi
-- `agent.py` & `agent_araclari.py` : Salt okunur araç döngüsü, fail-closed `_sonlandir`, Python AST `B1` doğrulaması, 4-sinyalli Condorcet RRF (`2.2/0.9/1.7/1.2`) + MITRE CWE Hakemi ve yapılandırılmış `sonuc` çıktısı
-- `arayuz_servis.py` & `templates/index.html` : Bağımsız yerel web arayüzü (`127.0.0.1:8500`, örnek/dosya yükleyici, satır kanıtı vurgulama, `Analiz Özeti`, yama yeniden tarama, Markdown/JSON indirme ve SQLite geçmişi)
-- `rag_servis.py`, `openwebui_kb/`, `Modelfile`, `Modelfile.ft`, `Modelfile.qwen3emb` : Open WebUI (OpenAI-uyumlu loopback/CORS kısıtlı Flask API & Knowledge) ve çevrimdışı Ollama teslim dosyaları
-- `dogrulama/` (`val_v3_clean.jsonl`, `val80_*.json`, `val_dogrula.py`) : Tekrarlanabilir ara doğrulama ve sürüm seçimi kanıtları
-- `ornek_kodlar/` (`12` dosya), `kor_test_32.json` (`32` kör örnek), `toplu_test.py` : 11 dilli `120` örneklik birleşik değerlendirme ve canlı demo paketi
-- `demo.py` / `degerlendir.py` / `degerlendir_ajan.py` / `rapor.py` / `test_agent.py` (`54` birim testi) : CLI deneme, kıyaslama ve doğrulama betikleri
+- **Variant selection & `val80` overlap (D1):** Model variants (`FT-v1`..`FT-v5`) were observed on the 76-case test split during development, and `dogrulama/val_v3_clean.jsonl` (`n=220`) / `val80` (`n=80`) are not leakage-free (`43/220` Jaccard ≥ 0.55 vs. `vulndb/`; `37/80` present in QLoRA training sets).
+- **Agent–classifier conditioning (D4):** The one-shot pre-classification (`on_siniflandirma`) is passed into the agent context, so agent verdicts are not statistically independent of the first-stage predictor.
+- **Secondary `CWE-200` over-labelling (D5):** `CWE-200` appears in `40/76` hard-split lists (`37` times in positions 2–3) and `21/26` hand-written/demo vulnerable lists, adding `+2.6 pp` to Top-3 while leaving Top-1 unchanged.
+- **Small safe-code sample (D6):** Specificity is measured over `n=18` safe files (`0/18` false positives; one-sided 95% Clopper-Pearson upper bound `15.3%`, two-sided Wilson 95% CI `[0.0%, 17.6%]`).
+- **Python-only AST verification & candidate tiers (D11):** Deterministic AST confirmation (`bulgu`, `B*`) is limited to Python (`subprocess(..., shell=True)` and `eval`); all `76/76` hard-split detections remain human-review candidate tiers (`43` `aday_ajan`, `33` `aday_yedek`).
+- **Language skew & multi-tenant ACLs (D9, D10):** `vulndb/` stores public CVE/CWE records without per-user ACL filtering and is skewed toward C (`33.6%`), PHP (`23.1%`), and Python (`14.8%`) (core `kb` is `46.7%` Python).
 
 ---
 
-## 8. Lisans
+## 7. Repository File Map
 
-Bu proje **[MIT Lisansı](LICENSE)** ile lisanslanmıştır. Telif Hakkı © 2026 **Nisanur Çelebi**, **Umida Salyyeva**, **Zülal Güneş**.
+- `HOW_TO_IMPLEMENT.md` & `rag.zip`: Step-by-step Ollama / Ubuntu WSL RAG embedding tutorial, setup guide, and portable submission archive
+- `LICENSE`: MIT License
+- `ortak.py`: 23-class CWE taxonomy, loopback Ollama client (`kod-analiz-ft`, `qwen3-emb-06b`), 11-language detection, and comment/docstring stripper
+- `veri_hazirla.py` & `sizinti_kontrol.py`: Dataset construction and per-set leakage checks across `test` (`76`), `kor_test_32` (`32`), `ornek_kodlar` (`12`), and `val_v3_clean` (`220`)
+- `rag_motoru.py`: Hybrid `qwen3-emb-06b` (`np.dot`) + `Rich-BM25` search (`hybrid_w=0.30`, `knn_k=13`, `prior_pow=0.45`), MITRE CWE Arbiter prompt, and one-shot analysis
+- `agent.py` & `agent_araclari.py`: Bounded read-only tool loop, fail-closed `_sonlandir`, Python AST `B1` verification, 4-signal Condorcet RRF (`2.2/0.9/1.7/1.2`) + MITRE CWE Arbiter, and structured `sonuc` output
+- `arayuz_servis.py` & `templates/index.html`: Standalone local browser UI (`127.0.0.1:8500`, demo/file loader, line-evidence highlighting, summary table, patch re-scan, Markdown/JSON export, SQLite scan history)
+- `rag_servis.py`, `openwebui_kb/`, `Modelfile`, `Modelfile.ft`, `Modelfile.qwen3emb`: Open WebUI OpenAI-compatible loopback/CORS-hardened Flask API, Knowledge files, and offline Ollama definitions
+- `dogrulama/` (`val_v3_clean.jsonl`, `val80_*.json`, `val_dogrula.py`): Reproducible intermediate diagnostic artifacts
+- `ornek_kodlar/` (`12` files), `kor_test_32.json` (`32` hand-written cases), `toplu_test.py`: 11-language `120`-case combined evaluation and live demo suite
+- `demo.py` / `degerlendir.py` / `degerlendir_ajan.py` / `rapor.py` / `test_agent.py` (`54` unit tests): CLI demo, evaluation harnesses, and automated test suite
+
+---
+
+## 8. License
+
+This project is licensed under the **[MIT License](LICENSE)**. Copyright © 2026 **Nisanur Çelebi**, **Umida Salyyeva**, **Zülal Güneş**.
